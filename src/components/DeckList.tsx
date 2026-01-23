@@ -8,6 +8,7 @@ import {
   type DeckTreeNode,
 } from "../stores/deckStore";
 import { DeckCard } from "./DeckCard";
+import { SkeletonDeckList } from "./Skeleton";
 
 interface DeckListProps {
   onSelectDeck: (deck: Deck) => void;
@@ -118,11 +119,7 @@ export function DeckList({
   };
 
   if (isLoading && flattenedDecks.length === 0) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <div className="text-[var(--text-tertiary)]">Loading decks...</div>
-      </div>
-    );
+    return <SkeletonDeckList count={5} />;
   }
 
   if (flattenedDecks.length === 0) {

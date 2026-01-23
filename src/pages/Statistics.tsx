@@ -3,7 +3,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import type { ComprehensiveStats } from "../types";
-import { Button } from "../components/Button";
 import { Navigation } from "../components/Navigation";
 import { useGlobalShortcuts } from "../components/GlobalShortcuts";
 import { StatCard } from "../components/statistics/StatCard";
@@ -12,6 +11,8 @@ import { ReviewHeatmap } from "../components/statistics/ReviewHeatmap";
 import { ForecastChart } from "../components/statistics/ForecastChart";
 import { CardDistributionBar } from "../components/statistics/CardDistributionBar";
 import { IntervalHistogram } from "../components/statistics/IntervalHistogram";
+import { PageSpinner } from "../components/Spinner";
+import { FullPageError } from "../components/ErrorDisplay";
 
 export function Statistics() {
   const [stats, setStats] = useState<ComprehensiveStats | null>(null);
@@ -63,33 +64,38 @@ export function Statistics() {
     return stats.dailyReviews.find((d) => d.date === today);
   }, [stats]);
 
+  // Retry function for error state
+  const handleRetry = useCallback(() => {
+    const fetchStats = async () => {
+      try {
+        setIsLoading(true);
+        setError(null);
+        const data = await invoke<ComprehensiveStats>("get_comprehensive_stats", {
+          daysOfHistory: 365,
+          forecastDays: 14,
+        });
+        setStats(data);
+      } catch (err) {
+        setError(String(err));
+        console.error("Failed to fetch statistics:", err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchStats();
+  }, []);
+
   if (isLoading) {
-    return (
-      <div className="min-h-screen bg-[var(--bg-primary)] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-8 h-8 border-2 border-[var(--brand-primary)] border-t-transparent rounded-full animate-spin" />
-          <p className="text-body text-[var(--text-secondary)]">Loading statistics...</p>
-        </div>
-      </div>
-    );
+    return <PageSpinner message="Loading statistics..." />;
   }
 
   if (error) {
     return (
-      <div className="min-h-screen bg-[var(--bg-primary)] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4 max-w-md text-center">
-          <div className="w-12 h-12 rounded-full bg-[var(--error-bg)] flex items-center justify-center">
-            <svg className="w-6 h-6 text-[var(--error)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-          </div>
-          <p className="text-body text-[var(--text-primary)]">Failed to load statistics</p>
-          <p className="text-body-sm text-[var(--text-secondary)]">{error}</p>
-          <Button variant="secondary" size="sm" onClick={() => window.location.reload()}>
-            Try Again
-          </Button>
-        </div>
-      </div>
+      <FullPageError
+        title="Failed to load statistics"
+        message={error}
+        onRetry={handleRetry}
+      />
     );
   }
 
