@@ -137,6 +137,19 @@ export function Browser() {
           filterPanelRef.current?.focusSearch();
         }, 100);
       }
+
+      // Arrow keys for navigation - Task 8.3.7
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        const { selectNextCard } = useBrowserStore.getState();
+        selectNextCard();
+      }
+
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        const { selectPreviousCard } = useBrowserStore.getState();
+        selectPreviousCard();
+      }
     };
 
     window.addEventListener("keydown", handleKeyDown);
@@ -382,6 +395,10 @@ export function Browser() {
 
       {/* Keyboard hints */}
       <div className="fixed bottom-4 left-4 flex items-center gap-4 text-body-sm text-[var(--text-tertiary)]">
+        <span className="flex items-center gap-1">
+          <span className="kbd">↑↓</span>
+          <span>Navigate</span>
+        </span>
         <span className="flex items-center gap-1">
           <span className="kbd">Esc</span>
           <span>Clear selection</span>

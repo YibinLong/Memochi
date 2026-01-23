@@ -56,6 +56,11 @@ interface BrowserActions {
   clearSelection: () => void;
   toggleCardSelection: (cardId: number) => void;
 
+  // Keyboard navigation - Task 8.3.7
+  selectNextCard: () => void;
+  selectPreviousCard: () => void;
+  getFocusedCardIndex: () => number;
+
   // Filters
   setSearchQuery: (query: string) => void;
   setFilters: (filters: Partial<BrowserFilters>) => void;
@@ -270,6 +275,48 @@ export const useBrowserStore = create<BrowserStore>()((set, get) => ({
       newSet.add(cardId);
     }
     set({ selectedCardIds: newSet });
+  },
+
+  // Keyboard navigation - Task 8.3.7
+  selectNextCard: () => {
+    const { cards } = get();
+    if (cards.length === 0) return;
+
+    // Find the index of the currently selected card (or -1 if none)
+    const currentIndex = get().getFocusedCardIndex();
+
+    // Select the next card (or first if none selected)
+    const nextIndex = currentIndex < 0 ? 0 : Math.min(currentIndex + 1, cards.length - 1);
+    const nextCard = cards[nextIndex];
+
+    if (nextCard) {
+      set({ selectedCardIds: new Set([nextCard.card.id]) });
+    }
+  },
+
+  selectPreviousCard: () => {
+    const { cards } = get();
+    if (cards.length === 0) return;
+
+    // Find the index of the currently selected card
+    const currentIndex = get().getFocusedCardIndex();
+
+    // Select the previous card (or last if none selected)
+    const prevIndex = currentIndex < 0 ? cards.length - 1 : Math.max(currentIndex - 1, 0);
+    const prevCard = cards[prevIndex];
+
+    if (prevCard) {
+      set({ selectedCardIds: new Set([prevCard.card.id]) });
+    }
+  },
+
+  getFocusedCardIndex: () => {
+    const { cards, selectedCardIds } = get();
+    if (selectedCardIds.size === 0) return -1;
+
+    // If multiple cards are selected, use the last one
+    const selectedId = Array.from(selectedCardIds).pop();
+    return cards.findIndex((c) => c.card.id === selectedId);
   },
 
   // Filter actions
