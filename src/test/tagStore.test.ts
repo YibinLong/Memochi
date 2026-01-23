@@ -1,5 +1,5 @@
 // Tests for tag store functionality
-import { describe, expect, it, beforeEach } from "bun:test";
+import { describe, expect, it } from "bun:test";
 import { flattenTagTree, type TagTreeNode, type TagInfo } from "../stores/tagStore";
 
 describe("Tag Store", () => {
@@ -161,9 +161,9 @@ describe("Tag Store", () => {
     });
 
     it("should return all tags for empty query", () => {
-      const query = "";
-      const filtered = query
-        ? mockTags.filter((t) =>
+      const query: string = "";
+      const filtered: TagInfo[] = query
+        ? mockTags.filter((t: TagInfo) =>
             t.name.toLowerCase().includes(query.toLowerCase())
           )
         : mockTags;
@@ -190,7 +190,6 @@ describe("Tag Store", () => {
 
     it("should handle hierarchical input", () => {
       const input = "languages::japanese::";
-      const parentPath = input.slice(0, -2); // Remove trailing ::
       const parentPrefix = input;
 
       // Filter tags starting with this prefix
