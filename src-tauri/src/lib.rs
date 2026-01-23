@@ -33,9 +33,16 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             // Deck commands
             commands::deck::get_decks,
+            commands::deck::get_deck,
             commands::deck::create_deck,
             commands::deck::update_deck,
             commands::deck::delete_deck,
+            commands::deck::rename_deck,
+            commands::deck::delete_deck_with_options,
+            commands::deck::bulk_move_cards,
+            commands::deck::get_deck_stats,
+            commands::deck::get_deck_stats_recursive,
+            commands::deck::get_child_decks,
 
             // Card commands
             commands::card::get_cards,

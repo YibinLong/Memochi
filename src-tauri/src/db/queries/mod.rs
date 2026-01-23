@@ -1,5 +1,6 @@
 // Database queries
 
+pub mod deck;
 pub mod tag;
 
 use chrono::{DateTime, Utc};
