@@ -1,7 +1,5 @@
 # Memochi
 
-**Organization:** Personal Project (Open Source)
-
 ---
 
 ## 1. Executive Summary
