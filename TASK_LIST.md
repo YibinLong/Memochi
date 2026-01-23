@@ -372,11 +372,11 @@
 
 | Status | Task | Priority | Dependencies |
 |--------|------|----------|--------------|
-| [ ] | **Task 7.4.1:** Store previous card state before rating | P1 | 7.2.7 |
-| [ ] | **Task 7.4.2:** Implement undo command to restore previous state | P1 | 7.4.1 |
-| [ ] | **Task 7.4.3:** Delete last review_log entry on undo | P1 | 7.4.2, 2.3.5 |
-| [ ] | **Task 7.4.4:** Implement U or Cmd+Z keyboard shortcut for undo | P1 | 7.4.2 |
-| [ ] | **Task 7.4.5:** Show toast notification on undo | P1 | 7.4.2 |
+| [x] | **Task 7.4.1:** Store previous card state before rating | P1 | 7.2.7 |
+| [x] | **Task 7.4.2:** Implement undo command to restore previous state | P1 | 7.4.1 |
+| [x] | **Task 7.4.3:** Delete last review_log entry on undo | P1 | 7.4.2, 2.3.5 |
+| [x] | **Task 7.4.4:** Implement U or Cmd+Z keyboard shortcut for undo | P1 | 7.4.2 |
+| [x] | **Task 7.4.5:** Show toast notification on undo | P1 | 7.4.2 |
 
 **Acceptance:** Users can undo last rating, card and history state restored.
 
