@@ -236,36 +236,23 @@ pub fn get_answer_accuracy(
 
     let mut stmt = conn.prepare(&query)?;
 
+    // Helper to extract row values - SUM returns NULL when no rows match
+    let extract_row = |row: &rusqlite::Row| -> rusqlite::Result<(i32, i32, i32, i32, i32)> {
+        Ok((
+            row.get::<_, Option<i32>>(0)?.unwrap_or(0),
+            row.get::<_, Option<i32>>(1)?.unwrap_or(0),
+            row.get::<_, Option<i32>>(2)?.unwrap_or(0),
+            row.get::<_, Option<i32>>(3)?.unwrap_or(0),
+            row.get::<_, Option<i32>>(4)?.unwrap_or(0),
+        ))
+    };
+
     let (total, again, hard, good, easy) = if params.is_empty() {
-        stmt.query_row([], |row| {
-            Ok((
-                row.get::<_, i32>(0)?,
-                row.get::<_, i32>(1)?,
-                row.get::<_, i32>(2)?,
-                row.get::<_, i32>(3)?,
-                row.get::<_, i32>(4)?,
-            ))
-        })?
+        stmt.query_row([], extract_row)?
     } else if params.len() == 1 {
-        stmt.query_row([&params[0]], |row| {
-            Ok((
-                row.get::<_, i32>(0)?,
-                row.get::<_, i32>(1)?,
-                row.get::<_, i32>(2)?,
-                row.get::<_, i32>(3)?,
-                row.get::<_, i32>(4)?,
-            ))
-        })?
+        stmt.query_row([&params[0]], extract_row)?
     } else {
-        stmt.query_row([&params[0], &params[1]], |row| {
-            Ok((
-                row.get::<_, i32>(0)?,
-                row.get::<_, i32>(1)?,
-                row.get::<_, i32>(2)?,
-                row.get::<_, i32>(3)?,
-                row.get::<_, i32>(4)?,
-            ))
-        })?
+        stmt.query_row([&params[0], &params[1]], extract_row)?
     };
 
     let total_f = if total > 0 { total as f64 } else { 1.0 };
