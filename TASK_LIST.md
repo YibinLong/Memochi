@@ -447,11 +447,11 @@
 
 | Status | Task | Priority | Dependencies |
 |--------|------|----------|--------------|
-| [ ] | **Task 8.4.1:** Create preview panel component | P1 | 8.1.3 |
-| [ ] | **Task 8.4.2:** Render selected card front and back | P1 | 8.4.1, 4.1.2 |
-| [ ] | **Task 8.4.3:** Display card metadata (deck, tags, due date, ease) | P1 | 8.4.1 |
-| [ ] | **Task 8.4.4:** Add "Edit" button to open card editor | P1 | 8.4.1, 4.2.2 |
-| [ ] | **Task 8.4.5:** Implement Enter key to open editor for selected card | P0 | 8.4.4 |
+| [x] | **Task 8.4.1:** Create preview panel component | P1 | 8.1.3 |
+| [x] | **Task 8.4.2:** Render selected card front and back | P1 | 8.4.1, 4.1.2 |
+| [x] | **Task 8.4.3:** Display card metadata (deck, tags, due date, ease) | P1 | 8.4.1 |
+| [x] | **Task 8.4.4:** Add "Edit" button to open card editor | P1 | 8.4.1, 4.2.2 |
+| [x] | **Task 8.4.5:** Implement Enter key to open editor for selected card | P0 | 8.4.4 |
 
 **Acceptance:** Preview shows selected card content and metadata.
 
