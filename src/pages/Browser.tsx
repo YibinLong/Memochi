@@ -1,19 +1,27 @@
 // Browser page - Card browser with three-panel layout
 // Story 8.1: Browser Layout
+// Story 8.2: Search and Filter
 
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useDeckStore } from "../stores/deckStore";
 import { useBrowserStore } from "../stores/browserStore";
-import { BrowserFilterPanel } from "../components/BrowserFilterPanel";
+import {
+  BrowserFilterPanel,
+  type BrowserFilterPanelRef,
+} from "../components/BrowserFilterPanel";
 import { BrowserPreviewPanel } from "../components/BrowserPreviewPanel";
 import { BrowserCardList } from "../components/BrowserCardList";
+import { ActiveFilters } from "../components/ActiveFilters";
 import { Button } from "../components/Button";
 import type { CardWithContent, Deck } from "../types";
 
 export function Browser() {
   const navigate = useNavigate();
   const { deckId } = useParams<{ deckId?: string }>();
+
+  // Ref for filter panel
+  const filterPanelRef = useRef<BrowserFilterPanelRef>(null);
 
   // Deck store
   const { decks, fetchDecks } = useDeckStore();
@@ -90,7 +98,7 @@ export function Browser() {
     return () => window.removeEventListener("resize", handleResize);
   }, [setFilterPanelCollapsed, setPreviewPanelCollapsed]);
 
-  // Handle keyboard shortcuts
+  // Handle keyboard shortcuts - Task 8.2.10
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       // Ignore if typing in an input
@@ -98,6 +106,10 @@ export function Browser() {
         e.target instanceof HTMLInputElement ||
         e.target instanceof HTMLTextAreaElement
       ) {
+        // Allow Escape to blur input
+        if (e.key === "Escape") {
+          (e.target as HTMLElement).blur();
+        }
         return;
       }
 
@@ -112,11 +124,24 @@ export function Browser() {
         const { selectAll } = useBrowserStore.getState();
         selectAll();
       }
+
+      // Cmd+F to focus search - Task 8.2.10
+      if ((e.metaKey || e.ctrlKey) && e.key === "f") {
+        e.preventDefault();
+        // Expand filter panel if collapsed
+        if (isFilterPanelCollapsed) {
+          toggleFilterPanel();
+        }
+        // Focus the search input
+        setTimeout(() => {
+          filterPanelRef.current?.focusSearch();
+        }, 100);
+      }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [clearSelection]);
+  }, [clearSelection, isFilterPanelCollapsed, toggleFilterPanel]);
 
   // Navigation handlers
   const handleBackToDashboard = useCallback(() => {
@@ -139,13 +164,10 @@ export function Browser() {
   );
 
   // Card action handlers
-  const handleCardEdit = useCallback(
-    (card: CardWithContent) => {
-      // TODO: Open card editor modal (will be implemented in later stories)
-      console.log("Edit card:", card.card.id);
-    },
-    []
-  );
+  const handleCardEdit = useCallback((card: CardWithContent) => {
+    // TODO: Open card editor modal (will be implemented in later stories)
+    console.log("Edit card:", card.card.id);
+  }, []);
 
   const handleCardDoubleClick = useCallback(
     (card: CardWithContent) => {
@@ -282,10 +304,14 @@ export function Browser() {
         </div>
       </header>
 
+      {/* Active filters bar - Task 8.2.7 */}
+      <ActiveFilters />
+
       {/* Main content - Three panel layout */}
       <main className="flex-1 flex overflow-hidden">
         {/* Left filter panel */}
         <BrowserFilterPanel
+          ref={filterPanelRef}
           isCollapsed={isFilterPanelCollapsed}
           onToggleCollapse={toggleFilterPanel}
         />
@@ -364,6 +390,11 @@ export function Browser() {
           <span className="kbd">⌘</span>
           <span className="kbd">A</span>
           <span>Select all</span>
+        </span>
+        <span className="flex items-center gap-1">
+          <span className="kbd">⌘</span>
+          <span className="kbd">F</span>
+          <span>Search</span>
         </span>
       </div>
     </div>
