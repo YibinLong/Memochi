@@ -7,7 +7,7 @@ import { Modal } from "./Modal";
 import { Button } from "./Button";
 import { TagInput } from "./TagInput";
 import { RichTextToolbar, handleRichTextShortcut } from "./RichTextToolbar";
-import { useNoteTypeStore, useDeckStore, useCardStore, flattenDeckTree } from "../stores";
+import { useNoteTypeStore, useDeckStore, useCardStore, useTagStore, flattenDeckTree } from "../stores";
 import type { Note, CreateNoteRequest, UpdateNoteRequest } from "../types";
 
 interface CardEditorProps {
@@ -31,6 +31,7 @@ export function CardEditor({
   const { noteTypes, fetchNoteTypes } = useNoteTypeStore();
   const { decks, deckTree, fetchDecks } = useDeckStore();
   const { createNote, updateNote } = useCardStore();
+  const { tags: allTagsInfo, fetchTags } = useTagStore();
 
   // Form state
   const [selectedNoteTypeId, setSelectedNoteTypeId] = useState<number | null>(null);
@@ -47,8 +48,8 @@ export function CardEditor({
   // Get selected note type
   const selectedNoteType = noteTypes.find((nt) => nt.id === selectedNoteTypeId) || null;
 
-  // Get all existing tags for autocomplete
-  const [allTags, setAllTags] = useState<string[]>([]);
+  // Get all existing tags for autocomplete from the tag store
+  const allTags = allTagsInfo.map((t) => t.name);
 
   // Flatten deck tree for dropdown
   const flatDecks = flattenDeckTree(deckTree);
@@ -58,30 +59,9 @@ export function CardEditor({
     if (isOpen) {
       fetchNoteTypes();
       fetchDecks();
-      loadExistingTags();
+      fetchTags();
     }
-  }, [isOpen, fetchNoteTypes, fetchDecks]);
-
-  // Load existing tags for autocomplete
-  const loadExistingTags = async () => {
-    try {
-      // Get unique tags from all notes (simplified - in real app would have dedicated endpoint)
-      // For now, we'll use a placeholder
-      setAllTags([
-        "vocabulary",
-        "grammar",
-        "reading",
-        "listening",
-        "speaking",
-        "writing",
-        "important",
-        "difficult",
-        "review",
-      ]);
-    } catch (err) {
-      console.error("Failed to load tags:", err);
-    }
-  };
+  }, [isOpen, fetchNoteTypes, fetchDecks, fetchTags]);
 
   // Initialize form when opening or when note changes
   useEffect(() => {

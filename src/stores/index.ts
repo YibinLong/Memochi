@@ -3,3 +3,4 @@
 export { useNoteTypeStore } from "./noteTypeStore";
 export { useCardStore } from "./cardStore";
 export { useDeckStore, flattenDeckTree, getDeckDisplayName, type DeckTreeNode } from "./deckStore";
+export { useTagStore, flattenTagTree, type TagTreeNode, type TagInfo, type BulkTagRequest } from "./tagStore";

@@ -337,3 +337,18 @@ export interface BackupResult {
   sizeBytes: number;
   timestamp: string;
 }
+
+// ============================================================================
+// Tags
+// ============================================================================
+
+export interface TagInfo {
+  name: string;
+  count: number;
+}
+
+export interface BulkTagRequest {
+  noteIds: number[];
+  tagsToAdd?: string[];
+  tagsToRemove?: string[];
+}
