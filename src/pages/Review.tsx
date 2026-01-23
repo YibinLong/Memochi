@@ -18,7 +18,7 @@ import type {
 import { useDeckStore } from "../stores/deckStore";
 import { processMediaInHtml } from "../utils/mediaLoader";
 import { RatingButtonBar } from "../components/RatingButtonBar";
-import { Toast } from "../components/Toast";
+import { LegacyToast as Toast } from "../components/Toast";
 import { ThemeToggle } from "../components/ThemeToggle";
 
 // Card state types

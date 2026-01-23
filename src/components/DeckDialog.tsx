@@ -8,6 +8,7 @@ import {
   flattenDeckTree,
   getDeckDisplayName,
 } from "../stores/deckStore";
+import { useToast } from "../stores/toastStore";
 import type { Deck } from "../types";
 
 type DialogMode = "create" | "rename" | "delete";
@@ -39,6 +40,7 @@ export function DeckDialog({
     error,
     clearError,
   } = useDeckStore();
+  const toast = useToast();
 
   const [name, setName] = useState("");
   const [deleteChildren, setDeleteChildren] = useState(false);
@@ -85,6 +87,7 @@ export function DeckDialog({
 
       const id = await createDeck({ name: fullName });
       if (id) {
+        toast.success(`Deck "${name.trim()}" created`);
         onClose();
         onSuccess?.();
       }
@@ -114,6 +117,7 @@ export function DeckDialog({
       });
 
       if (count > 0) {
+        toast.success(`Deck renamed to "${name.trim()}"`);
         onClose();
         onSuccess?.();
       }
@@ -126,6 +130,7 @@ export function DeckDialog({
       });
 
       if (decksDeleted > 0) {
+        toast.success(`Deck "${getDeckDisplayName(deck.name)}" deleted`);
         onClose();
         onSuccess?.();
       }

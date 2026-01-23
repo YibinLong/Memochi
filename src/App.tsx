@@ -5,6 +5,7 @@ import { Browser } from "./pages/Browser";
 import { Statistics } from "./pages/Statistics";
 import { ThemeProvider } from "./components/ThemeProvider";
 import { GlobalShortcutsProvider } from "./components/GlobalShortcuts";
+import { ToastContainer } from "./components/ToastContainer";
 
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
             <Route path="/statistics" element={<Statistics />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          <ToastContainer />
         </GlobalShortcutsProvider>
       </BrowserRouter>
     </ThemeProvider>

@@ -7,7 +7,7 @@ import { Modal } from "./Modal";
 import { Button } from "./Button";
 import { TagInput } from "./TagInput";
 import { RichTextToolbar, handleRichTextShortcut } from "./RichTextToolbar";
-import { useNoteTypeStore, useDeckStore, useCardStore, useTagStore, flattenDeckTree } from "../stores";
+import { useNoteTypeStore, useDeckStore, useCardStore, useTagStore, flattenDeckTree, useToast } from "../stores";
 import type { Note, CreateNoteRequest, UpdateNoteRequest } from "../types";
 
 interface CardEditorProps {
@@ -32,6 +32,7 @@ export function CardEditor({
   const { decks, deckTree, fetchDecks } = useDeckStore();
   const { createNote, updateNote } = useCardStore();
   const { tags: allTagsInfo, fetchTags } = useTagStore();
+  const toast = useToast();
 
   // Form state
   const [selectedNoteTypeId, setSelectedNoteTypeId] = useState<number | null>(null);
@@ -209,8 +210,10 @@ export function CardEditor({
         const success = await updateNote(request);
         if (!success) {
           setError("Failed to update note");
+          toast.error("Failed to update card");
           return;
         }
+        toast.success("Card updated");
       } else {
         // Create new note
         const request: CreateNoteRequest = {
@@ -222,8 +225,10 @@ export function CardEditor({
         const response = await createNote(request);
         if (!response) {
           setError("Failed to create note");
+          toast.error("Failed to create card");
           return;
         }
+        toast.success(addAnother ? "Card saved" : "Card created");
       }
 
       onSaveSuccess?.();
@@ -241,6 +246,7 @@ export function CardEditor({
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : String(err);
       setError(errorMessage);
+      toast.error(`Save failed: ${errorMessage}`);
     } finally {
       setIsSaving(false);
     }

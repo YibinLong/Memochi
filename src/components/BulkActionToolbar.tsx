@@ -6,6 +6,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { useBrowserStore } from "../stores/browserStore";
 import { useDeckStore } from "../stores/deckStore";
 import { useTagStore } from "../stores/tagStore";
+import { useToast } from "../stores/toastStore";
 import { Button } from "./Button";
 import type { CardWithContent, Deck } from "../types";
 
@@ -21,6 +22,7 @@ export function BulkActionToolbar({
   const { clearSelection } = useBrowserStore();
   const { decks, fetchDecks } = useDeckStore();
   const { tags, fetchTags } = useTagStore();
+  const toast = useToast();
 
   // Modal states
   const [showMoveDialog, setShowMoveDialog] = useState(false);
@@ -29,7 +31,6 @@ export function BulkActionToolbar({
 
   // Loading states
   const [isLoading, setIsLoading] = useState(false);
-  const [actionMessage, setActionMessage] = useState<string | null>(null);
 
   // Get unique note IDs from selected cards
   const selectedNoteIds = [...new Set(selectedCards.map((c) => c.card.noteId))];
@@ -51,17 +52,17 @@ export function BulkActionToolbar({
         const count = await invoke<number>("bulk_move_cards", {
           request: { cardIds: selectedCardIds, deckId },
         });
-        setActionMessage(`Moved ${count} cards`);
+        toast.success(`Moved ${count} card${count !== 1 ? "s" : ""}`);
         onActionComplete();
       } catch (error) {
         console.error("Failed to move cards:", error);
-        setActionMessage("Failed to move cards");
+        toast.error("Failed to move cards");
       } finally {
         setIsLoading(false);
         setShowMoveDialog(false);
       }
     },
-    [selectedCardIds, onActionComplete]
+    [selectedCardIds, onActionComplete, toast]
   );
 
   // Handle bulk suspend
@@ -71,15 +72,15 @@ export function BulkActionToolbar({
       const count = await invoke<number>("bulk_suspend_cards", {
         cardIds: selectedCardIds,
       });
-      setActionMessage(`Suspended ${count} cards`);
+      toast.success(`Suspended ${count} card${count !== 1 ? "s" : ""}`);
       onActionComplete();
     } catch (error) {
       console.error("Failed to suspend cards:", error);
-      setActionMessage("Failed to suspend cards");
+      toast.error("Failed to suspend cards");
     } finally {
       setIsLoading(false);
     }
-  }, [selectedCardIds, onActionComplete]);
+  }, [selectedCardIds, onActionComplete, toast]);
 
   // Handle bulk unsuspend
   const handleUnsuspend = useCallback(async () => {
@@ -88,15 +89,15 @@ export function BulkActionToolbar({
       const count = await invoke<number>("bulk_unsuspend_cards", {
         cardIds: selectedCardIds,
       });
-      setActionMessage(`Unsuspended ${count} cards`);
+      toast.success(`Unsuspended ${count} card${count !== 1 ? "s" : ""}`);
       onActionComplete();
     } catch (error) {
       console.error("Failed to unsuspend cards:", error);
-      setActionMessage("Failed to unsuspend cards");
+      toast.error("Failed to unsuspend cards");
     } finally {
       setIsLoading(false);
     }
-  }, [selectedCardIds, onActionComplete]);
+  }, [selectedCardIds, onActionComplete, toast]);
 
   // Handle bulk delete
   const handleDelete = useCallback(async () => {
@@ -105,17 +106,17 @@ export function BulkActionToolbar({
       const count = await invoke<number>("bulk_delete_notes", {
         noteIds: selectedNoteIds,
       });
-      setActionMessage(`Deleted ${count} notes`);
+      toast.success(`Deleted ${count} note${count !== 1 ? "s" : ""}`);
       clearSelection();
       onActionComplete();
     } catch (error) {
       console.error("Failed to delete notes:", error);
-      setActionMessage("Failed to delete notes");
+      toast.error("Failed to delete notes");
     } finally {
       setIsLoading(false);
       setShowDeleteConfirm(false);
     }
-  }, [selectedNoteIds, clearSelection, onActionComplete]);
+  }, [selectedNoteIds, clearSelection, onActionComplete, toast]);
 
   // Handle bulk tag update
   const handleTagUpdate = useCallback(
@@ -129,18 +130,18 @@ export function BulkActionToolbar({
             tagsToRemove: tagsToRemove.length > 0 ? tagsToRemove : null,
           },
         });
-        setActionMessage("Updated tags");
+        toast.success("Tags updated");
         fetchTags();
         onActionComplete();
       } catch (error) {
         console.error("Failed to update tags:", error);
-        setActionMessage("Failed to update tags");
+        toast.error("Failed to update tags");
       } finally {
         setIsLoading(false);
         setShowTagDialog(false);
       }
     },
-    [selectedNoteIds, fetchTags, onActionComplete]
+    [selectedNoteIds, fetchTags, onActionComplete, toast]
   );
 
   // Handle bulk reset
@@ -150,20 +151,15 @@ export function BulkActionToolbar({
       const count = await invoke<number>("bulk_reset_cards", {
         cardIds: selectedCardIds,
       });
-      setActionMessage(`Reset ${count} cards`);
+      toast.success(`Reset ${count} card${count !== 1 ? "s" : ""}`);
       onActionComplete();
     } catch (error) {
       console.error("Failed to reset cards:", error);
-      setActionMessage("Failed to reset cards");
+      toast.error("Failed to reset cards");
     } finally {
       setIsLoading(false);
     }
-  }, [selectedCardIds, onActionComplete]);
-
-  // Clear action message after delay
-  if (actionMessage) {
-    setTimeout(() => setActionMessage(null), 3000);
-  }
+  }, [selectedCardIds, onActionComplete, toast]);
 
   return (
     <>
@@ -295,13 +291,6 @@ export function BulkActionToolbar({
           <span className="kbd ml-2 text-xs">Esc</span>
         </Button>
       </div>
-
-      {/* Action message toast */}
-      {actionMessage && (
-        <div className="fixed bottom-4 right-4 bg-[var(--bg-secondary)] border border-[var(--border-primary)] text-[var(--text-primary)] px-4 py-2 rounded-lg shadow-lg z-50">
-          {actionMessage}
-        </div>
-      )}
 
       {/* Move dialog */}
       {showMoveDialog && (

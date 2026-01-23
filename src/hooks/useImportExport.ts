@@ -1,8 +1,10 @@
 // Import/Export hooks for APKG files
+// Updated with toast notifications for Story 10.3
 
 import { useState, useCallback } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { open, save } from "@tauri-apps/plugin-dialog";
+import { useToastStore } from "../stores/toastStore";
 import type {
   ImportResult,
   ExportResult,
@@ -22,6 +24,7 @@ export interface ImportExportState {
 }
 
 export function useImportExport() {
+  const toast = useToastStore();
   const [state, setState] = useState<ImportExportState>({
     isImporting: false,
     isExporting: false,
@@ -70,6 +73,10 @@ export function useImportExport() {
         lastImportResult: result,
       }));
 
+      // Show success toast
+      const cardCount = result.notesImported || 0;
+      toast.success(`Imported ${cardCount} note${cardCount !== 1 ? "s" : ""} successfully`);
+
       return result;
     } catch (error) {
       const errorMessage =
@@ -79,9 +86,10 @@ export function useImportExport() {
         isImporting: false,
         error: errorMessage,
       }));
+      toast.error(`Import failed: ${errorMessage}`);
       return null;
     }
-  }, []);
+  }, [toast]);
 
   // Export decks to APKG
   const exportApkg = useCallback(
@@ -126,6 +134,10 @@ export function useImportExport() {
           lastExportResult: result,
         }));
 
+        // Show success toast
+        const cardCount = result.cardsExported || 0;
+        toast.success(`Exported ${cardCount} card${cardCount !== 1 ? "s" : ""} successfully`);
+
         return result;
       } catch (error) {
         const errorMessage =
@@ -135,10 +147,11 @@ export function useImportExport() {
           isExporting: false,
           error: errorMessage,
         }));
+        toast.error(`Export failed: ${errorMessage}`);
         return null;
       }
     },
-    []
+    [toast]
   );
 
   // Create database backup
@@ -152,6 +165,7 @@ export function useImportExport() {
         isBacking: false,
         lastBackupResult: result,
       }));
+      toast.success("Backup created successfully");
       return result;
     } catch (error) {
       const errorMessage =
@@ -161,9 +175,10 @@ export function useImportExport() {
         isBacking: false,
         error: errorMessage,
       }));
+      toast.error(`Backup failed: ${errorMessage}`);
       return null;
     }
-  }, []);
+  }, [toast]);
 
   // List available backups
   const listBackups = useCallback(async (): Promise<BackupResult[]> => {
@@ -184,15 +199,17 @@ export function useImportExport() {
 
       try {
         await invoke("restore_backup", { backupPath });
+        toast.success("Backup restored successfully");
         return true;
       } catch (error) {
         const errorMessage =
           error instanceof Error ? error.message : String(error);
         setState((s) => ({ ...s, error: errorMessage }));
+        toast.error(`Restore failed: ${errorMessage}`);
         return false;
       }
     },
-    []
+    [toast]
   );
 
   // Get available decks for export
