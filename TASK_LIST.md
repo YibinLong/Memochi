@@ -390,11 +390,11 @@
 
 | Status | Task | Priority | Dependencies |
 |--------|------|----------|--------------|
-| [ ] | **Task 8.1.1:** Create Browser page with three-panel layout (filters, list, preview) | P0 | 1.1.6 |
-| [ ] | **Task 8.1.2:** Implement collapsible filter panel (left) | P0 | 8.1.1 |
-| [ ] | **Task 8.1.3:** Implement collapsible preview panel (right) | P1 | 8.1.1 |
-| [ ] | **Task 8.1.4:** Create card list component with sortable columns | P0 | 8.1.1 |
-| [ ] | **Task 8.1.5:** Implement responsive behavior (collapse panels at breakpoints) | P1 | 8.1.1-8.1.3 |
+| [x] | **Task 8.1.1:** Create Browser page with three-panel layout (filters, list, preview) | P0 | 1.1.6 |
+| [x] | **Task 8.1.2:** Implement collapsible filter panel (left) | P0 | 8.1.1 |
+| [x] | **Task 8.1.3:** Implement collapsible preview panel (right) | P1 | 8.1.1 |
+| [x] | **Task 8.1.4:** Create card list component with sortable columns | P0 | 8.1.1 |
+| [x] | **Task 8.1.5:** Implement responsive behavior (collapse panels at breakpoints) | P1 | 8.1.1-8.1.3 |
 
 **Acceptance:** Browser displays three panels, panels collapse at smaller widths.
 
