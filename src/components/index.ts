@@ -6,3 +6,7 @@ export { ImportDialog } from "./ImportDialog";
 export { ExportDialog } from "./ExportDialog";
 export { NoteTypeEditor } from "./NoteTypeEditor";
 export { CardRenderer, CardPreview } from "./CardRenderer";
+export { CardEditor } from "./CardEditor";
+export { FieldInput } from "./FieldInput";
+export { TagInput } from "./TagInput";
+export { RichTextToolbar, handleRichTextShortcut } from "./RichTextToolbar";
