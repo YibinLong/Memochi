@@ -9,3 +9,4 @@ pub mod note_type;
 pub mod review;
 pub mod search;
 pub mod stats;
+pub mod tag;

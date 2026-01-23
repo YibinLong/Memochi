@@ -91,6 +91,13 @@ pub fn run() {
 
             // Stats command
             commands::stats::get_stats,
+
+            // Tag commands
+            commands::tag::get_all_tags,
+            commands::tag::rename_tag,
+            commands::tag::delete_tag,
+            commands::tag::merge_tags,
+            commands::tag::bulk_update_tags,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

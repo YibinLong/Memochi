@@ -1,5 +1,7 @@
 // Database queries
 
+pub mod tag;
+
 use chrono::{DateTime, Utc};
 use rusqlite::{params, Connection};
 
