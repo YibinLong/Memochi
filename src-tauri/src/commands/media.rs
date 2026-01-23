@@ -64,8 +64,14 @@ pub fn store_media(request: StoreMediaRequest) -> Result<i64, String> {
     .map_err(|e| e.to_string())
 }
 
+#[derive(Debug, Serialize, Deserialize)]
+pub struct StoreMediaFromPathResponse {
+    pub id: i64,
+    pub filename: String,
+}
+
 #[tauri::command]
-pub fn store_media_from_path(request: StoreMediaFromPathRequest) -> Result<i64, String> {
+pub fn store_media_from_path(request: StoreMediaFromPathRequest) -> Result<StoreMediaFromPathResponse, String> {
     let path = std::path::Path::new(&request.path);
 
     // Read file
@@ -84,11 +90,13 @@ pub fn store_media_from_path(request: StoreMediaFromPathRequest) -> Result<i64, 
     // Guess MIME type from extension
     let mime_type = guess_mime_type(&filename);
 
-    store_media(StoreMediaRequest {
-        filename,
+    let id = store_media(StoreMediaRequest {
+        filename: filename.clone(),
         data,
         mime_type,
-    })
+    })?;
+
+    Ok(StoreMediaFromPathResponse { id, filename })
 }
 
 #[tauri::command]
