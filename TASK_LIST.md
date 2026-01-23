@@ -111,17 +111,17 @@
 
 | Status | Task | Priority | Dependencies |
 |--------|------|----------|--------------|
-| [ ] | **Task 3.1.1:** Implement ZIP archive extraction for .apkg files | P0 | 1.1.4 |
-| [ ] | **Task 3.1.2:** Parse `collection.anki2` SQLite database schema | P0 | 3.1.1 |
-| [ ] | **Task 3.1.3:** Map Anki `notes` table to internal Note schema | P0 | 3.1.2, 2.3.1 |
-| [ ] | **Task 3.1.4:** Map Anki `cards` table to internal Card schema with scheduling data | P0 | 3.1.2, 2.3.2 |
-| [ ] | **Task 3.1.5:** Map Anki `decks` JSON to internal Deck schema | P0 | 3.1.2, 2.3.3 |
-| [ ] | **Task 3.1.6:** Map Anki `models` (note types) to internal NoteType schema | P0 | 3.1.2, 2.3.4 |
-| [ ] | **Task 3.1.7:** Parse Anki card templates including `{{FrontSide}}`, `{{cloze:}}` syntax | P0 | 3.1.6 |
-| [ ] | **Task 3.1.8:** Map Anki `revlog` to internal ReviewLog schema | P0 | 3.1.2, 2.3.5 |
-| [ ] | **Task 3.1.9:** Parse `media` JSON manifest and extract media files | P0 | 3.1.1, 2.3.6 |
-| [ ] | **Task 3.1.10:** Handle malformed/corrupted .apkg files with clear error messages | P0 | 3.1.1-3.1.9 |
-| [ ] | **Task 3.1.11:** Write integration tests with sample .apkg files | P0 | 3.1.1-3.1.10 |
+| [x] | **Task 3.1.1:** Implement ZIP archive extraction for .apkg files | P0 | 1.1.4 |
+| [x] | **Task 3.1.2:** Parse `collection.anki2` SQLite database schema | P0 | 3.1.1 |
+| [x] | **Task 3.1.3:** Map Anki `notes` table to internal Note schema | P0 | 3.1.2, 2.3.1 |
+| [x] | **Task 3.1.4:** Map Anki `cards` table to internal Card schema with scheduling data | P0 | 3.1.2, 2.3.2 |
+| [x] | **Task 3.1.5:** Map Anki `decks` JSON to internal Deck schema | P0 | 3.1.2, 2.3.3 |
+| [x] | **Task 3.1.6:** Map Anki `models` (note types) to internal NoteType schema | P0 | 3.1.2, 2.3.4 |
+| [x] | **Task 3.1.7:** Parse Anki card templates including `{{FrontSide}}`, `{{cloze:}}` syntax | P0 | 3.1.6 |
+| [x] | **Task 3.1.8:** Map Anki `revlog` to internal ReviewLog schema | P0 | 3.1.2, 2.3.5 |
+| [x] | **Task 3.1.9:** Parse `media` JSON manifest and extract media files | P0 | 3.1.1, 2.3.6 |
+| [x] | **Task 3.1.10:** Handle malformed/corrupted .apkg files with clear error messages | P0 | 3.1.1-3.1.9 |
+| [x] | **Task 3.1.11:** Write integration tests with sample .apkg files | P0 | 3.1.1-3.1.10 |
 
 **Acceptance:** Import preserves all cards, notes, decks, tags, media, scheduling data, and review history.
 
@@ -133,15 +133,15 @@
 
 | Status | Task | Priority | Dependencies |
 |--------|------|----------|--------------|
-| [ ] | **Task 3.2.1:** Create `collection.anki2` SQLite database from internal schema | P0 | 3.1.2 |
-| [ ] | **Task 3.2.2:** Export notes with proper field separator handling | P0 | 3.2.1 |
-| [ ] | **Task 3.2.3:** Export cards with scheduling data preserved | P0 | 3.2.1 |
-| [ ] | **Task 3.2.4:** Export decks JSON structure | P0 | 3.2.1 |
-| [ ] | **Task 3.2.5:** Export note types (models) with templates | P0 | 3.2.1 |
-| [ ] | **Task 3.2.6:** Export review history (revlog) | P0 | 3.2.1 |
-| [ ] | **Task 3.2.7:** Package media files with manifest | P0 | 3.2.1 |
-| [ ] | **Task 3.2.8:** Create ZIP archive as .apkg file | P0 | 3.2.1-3.2.7 |
-| [ ] | **Task 3.2.9:** Write round-trip test (import -> use -> export -> re-import to Anki) | P0 | 3.2.8 |
+| [x] | **Task 3.2.1:** Create `collection.anki2` SQLite database from internal schema | P0 | 3.1.2 |
+| [x] | **Task 3.2.2:** Export notes with proper field separator handling | P0 | 3.2.1 |
+| [x] | **Task 3.2.3:** Export cards with scheduling data preserved | P0 | 3.2.1 |
+| [x] | **Task 3.2.4:** Export decks JSON structure | P0 | 3.2.1 |
+| [x] | **Task 3.2.5:** Export note types (models) with templates | P0 | 3.2.1 |
+| [x] | **Task 3.2.6:** Export review history (revlog) | P0 | 3.2.1 |
+| [x] | **Task 3.2.7:** Package media files with manifest | P0 | 3.2.1 |
+| [x] | **Task 3.2.8:** Create ZIP archive as .apkg file | P0 | 3.2.1-3.2.7 |
+| [x] | **Task 3.2.9:** Write round-trip test (import -> use -> export -> re-import to Anki) | P0 | 3.2.8 |
 
 **Acceptance:** Exported .apkg opens in Anki Desktop without errors, all data preserved.
 
@@ -153,12 +153,12 @@
 
 | Status | Task | Priority | Dependencies |
 |--------|------|----------|--------------|
-| [ ] | **Task 3.3.1:** Create Tauri commands for import/export operations | P0 | 3.1.11, 3.2.8 |
-| [ ] | **Task 3.3.2:** Implement file picker dialog for .apkg selection | P0 | 3.3.1 |
-| [ ] | **Task 3.3.3:** Create import progress modal with status updates | P0 | 3.3.1 |
-| [ ] | **Task 3.3.4:** Create export dialog with deck selection | P0 | 3.3.1 |
-| [ ] | **Task 3.3.5:** Implement automatic backup before import (overwrite protection) | P0 | 3.3.1 |
-| [ ] | **Task 3.3.6:** Display import summary (cards imported, errors, warnings) | P0 | 3.3.3 |
+| [x] | **Task 3.3.1:** Create Tauri commands for import/export operations | P0 | 3.1.11, 3.2.8 |
+| [x] | **Task 3.3.2:** Implement file picker dialog for .apkg selection | P0 | 3.3.1 |
+| [x] | **Task 3.3.3:** Create import progress modal with status updates | P0 | 3.3.1 |
+| [x] | **Task 3.3.4:** Create export dialog with deck selection | P0 | 3.3.1 |
+| [x] | **Task 3.3.5:** Implement automatic backup before import (overwrite protection) | P0 | 3.3.1 |
+| [x] | **Task 3.3.6:** Display import summary (cards imported, errors, warnings) | P0 | 3.3.3 |
 
 **Acceptance:** Users can import/export .apkg files through UI with clear feedback.
 
