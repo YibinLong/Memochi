@@ -613,12 +613,12 @@
 
 | Status | Task | Priority | Dependencies |
 |--------|------|----------|--------------|
-| [ ] | **Task 11.2.1:** Create command palette modal component | P2 | 1.1.6 |
-| [ ] | **Task 11.2.2:** Implement fuzzy search for commands | P2 | 11.2.1 |
-| [ ] | **Task 11.2.3:** Register navigation commands (go to deck, browser, stats) | P2 | 11.2.2 |
-| [ ] | **Task 11.2.4:** Register action commands (new card, import, export) | P2 | 11.2.2 |
-| [ ] | **Task 11.2.5:** Implement Cmd+K keyboard shortcut | P2 | 11.2.1 |
-| [ ] | **Task 11.2.6:** Show recent commands at top of palette | P2 | 11.2.2 |
+| [x] | **Task 11.2.1:** Create command palette modal component | P2 | 1.1.6 |
+| [x] | **Task 11.2.2:** Implement fuzzy search for commands | P2 | 11.2.1 |
+| [x] | **Task 11.2.3:** Register navigation commands (go to deck, browser, stats) | P2 | 11.2.2 |
+| [x] | **Task 11.2.4:** Register action commands (new card, import, export) | P2 | 11.2.2 |
+| [x] | **Task 11.2.5:** Implement Cmd+K keyboard shortcut | P2 | 11.2.1 |
+| [x] | **Task 11.2.6:** Show recent commands at top of palette | P2 | 11.2.2 |
 
 **Acceptance:** Command palette provides quick access to all app functions.
 
