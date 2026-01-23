@@ -230,7 +230,10 @@ export function extractClozeOrdinals(fieldValue: string): number[] {
 
   let match;
   while ((match = clozeRegex.exec(fieldValue)) !== null) {
-    ordinals.add(parseInt(match[1], 10));
+    const ordinal = match[1];
+    if (ordinal) {
+      ordinals.add(parseInt(ordinal, 10));
+    }
   }
 
   return Array.from(ordinals).sort((a, b) => a - b);

@@ -89,7 +89,11 @@ export function NoteTypeEditor({
 
     const newIndex = direction === "up" ? index - 1 : index + 1;
     const newFields = [...fields];
-    [newFields[index], newFields[newIndex]] = [newFields[newIndex], newFields[index]];
+    const currentField = newFields[index];
+    const swapField = newFields[newIndex];
+    if (currentField && swapField) {
+      [newFields[index], newFields[newIndex]] = [swapField, currentField];
+    }
     // Update ord values
     newFields.forEach((f, i) => (f.ord = i));
     setFields(newFields);
