@@ -456,6 +456,14 @@ body {
   color: var(--text-primary);
 }
 
+/* Images in flashcard content */
+.flashcard-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+  margin: var(--space-2) 0;
+}
+
 /* Deck Card */
 .deck-card {
   background: var(--bg-primary);
