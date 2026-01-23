@@ -125,16 +125,17 @@ mod tests {
     fn make_card(id: i64, state: CardState) -> Card {
         Card {
             id,
+            note_id: id,
             deck_id: 1,
-            front: format!("Front {}", id),
-            back: format!("Back {}", id),
+            template_index: 0,
             state,
             due: Some(Utc::now()),
             interval: 1,
             ease_factor: 2.5,
             review_count: 0,
+            lapses: 0,
             created_at: Utc::now(),
-            updated_at: Utc::now(),
+            modified_at: Utc::now(),
         }
     }
 
