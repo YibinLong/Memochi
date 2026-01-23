@@ -663,12 +663,12 @@
 
 | Status | Task | Priority | Dependencies |
 |--------|------|----------|--------------|
-| [ ] | **Task 12.1.1:** Profile app startup time, optimize to under 1 second | P0 | All prior |
-| [ ] | **Task 12.1.2:** Profile card load time with 50k cards, optimize to under 2 seconds | P0 | 2.1.1-2.3.8 |
-| [ ] | **Task 12.1.3:** Profile FTS search with 50k cards, optimize to under 500ms | P0 | 2.2.5 |
-| [ ] | **Task 12.1.4:** Profile card flip transition, ensure under 50ms | P0 | 7.1.4 |
-| [ ] | **Task 12.1.5:** Implement database connection pooling if needed | P1 | 2.1.1 |
-| [ ] | **Task 12.1.6:** Add performance monitoring/logging | P1 | All prior |
+| [x] | **Task 12.1.1:** Profile app startup time, optimize to under 1 second | P0 | All prior |
+| [x] | **Task 12.1.2:** Profile card load time with 50k cards, optimize to under 2 seconds | P0 | 2.1.1-2.3.8 |
+| [x] | **Task 12.1.3:** Profile FTS search with 50k cards, optimize to under 500ms | P0 | 2.2.5 |
+| [x] | **Task 12.1.4:** Profile card flip transition, ensure under 50ms | P0 | 7.1.4 |
+| [x] | **Task 12.1.5:** Implement database connection pooling if needed | P1 | 2.1.1 |
+| [x] | **Task 12.1.6:** Add performance monitoring/logging | P1 | All prior |
 
 **Acceptance:** All performance metrics meet targets defined in PRD.
 
