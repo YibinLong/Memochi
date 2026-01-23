@@ -527,13 +527,13 @@
 
 | Status | Task | Priority | Dependencies |
 |--------|------|----------|--------------|
-| [ ] | **Task 10.1.1:** Create theme store with light/dark mode state | P1 | 1.2.1 |
-| [ ] | **Task 10.1.2:** Define dark mode CSS variables per DESIGN.md | P1 | 1.1.6 |
-| [ ] | **Task 10.1.3:** Apply theme class to root element | P1 | 10.1.1, 10.1.2 |
-| [ ] | **Task 10.1.4:** Create theme toggle button in header | P1 | 10.1.1 |
-| [ ] | **Task 10.1.5:** Persist theme preference to local storage | P1 | 10.1.1 |
-| [ ] | **Task 10.1.6:** Respect system preference on first load | P1 | 10.1.5 |
-| [ ] | **Task 10.1.7:** Test all components in both themes | P1 | 10.1.3 |
+| [x] | **Task 10.1.1:** Create theme store with light/dark mode state | P1 | 1.2.1 |
+| [x] | **Task 10.1.2:** Define dark mode CSS variables per DESIGN.md | P1 | 1.1.6 |
+| [x] | **Task 10.1.3:** Apply theme class to root element | P1 | 10.1.1, 10.1.2 |
+| [x] | **Task 10.1.4:** Create theme toggle button in header | P1 | 10.1.1 |
+| [x] | **Task 10.1.5:** Persist theme preference to local storage | P1 | 10.1.1 |
+| [x] | **Task 10.1.6:** Respect system preference on first load | P1 | 10.1.5 |
+| [x] | **Task 10.1.7:** Test all components in both themes | P1 | 10.1.3 |
 
 **Acceptance:** Dark mode looks good, preference persists, respects system setting.
 
