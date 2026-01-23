@@ -24,6 +24,8 @@ dirs = "5"
 anyhow = "1"
 zip = "0.6"
 tokio = { version = "1", features = ["fs", "io-util", "macros", "rt-multi-thread"] }
+sha2 = "0.10"
+regex-lite = "0.1"
 
 [dev-dependencies]
 tempfile = "3"
