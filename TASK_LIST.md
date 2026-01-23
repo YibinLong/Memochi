@@ -334,16 +334,16 @@
 
 | Status | Task | Priority | Dependencies |
 |--------|------|----------|--------------|
-| [ ] | **Task 7.2.1:** Create rating button bar component (Again, Hard, Good, Easy) | P0 | 7.1.1 |
-| [ ] | **Task 7.2.2:** Display next interval on each rating button | P0 | 7.2.1, 6.1.7 |
-| [ ] | **Task 7.2.3:** Apply rating colors from DESIGN.md to buttons | P0 | 7.2.1 |
-| [ ] | **Task 7.2.4:** Show rating bar only after card flip | P0 | 7.2.1, 7.1.4 |
-| [ ] | **Task 7.2.5:** Implement Space key to flip card | P0 | 7.1.4 |
-| [ ] | **Task 7.2.6:** Implement 1/2/3/4 keys for ratings | P0 | 7.2.1 |
-| [ ] | **Task 7.2.7:** Implement rating submission and next card transition | P0 | 7.2.6, 6.2.4 |
-| [ ] | **Task 7.2.8:** Add card slide-out/fade-in transition between cards | P0 | 7.2.7 |
-| [ ] | **Task 7.2.9:** Display keyboard hints (Space: Flip, 1-4: Rate) | P0 | 7.2.5, 7.2.6 |
-| [ ] | **Task 7.2.10:** Fade keyboard hints after first few cards | P1 | 7.2.9 |
+| [x] | **Task 7.2.1:** Create rating button bar component (Again, Hard, Good, Easy) | P0 | 7.1.1 |
+| [x] | **Task 7.2.2:** Display next interval on each rating button | P0 | 7.2.1, 6.1.7 |
+| [x] | **Task 7.2.3:** Apply rating colors from DESIGN.md to buttons | P0 | 7.2.1 |
+| [x] | **Task 7.2.4:** Show rating bar only after card flip | P0 | 7.2.1, 7.1.4 |
+| [x] | **Task 7.2.5:** Implement Space key to flip card | P0 | 7.1.4 |
+| [x] | **Task 7.2.6:** Implement 1/2/3/4 keys for ratings | P0 | 7.2.1 |
+| [x] | **Task 7.2.7:** Implement rating submission and next card transition | P0 | 7.2.6, 6.2.4 |
+| [x] | **Task 7.2.8:** Add card slide-out/fade-in transition between cards | P0 | 7.2.7 |
+| [x] | **Task 7.2.9:** Display keyboard hints (Space: Flip, 1-4: Rate) | P0 | 7.2.5, 7.2.6 |
+| [x] | **Task 7.2.10:** Fade keyboard hints after first few cards | P1 | 7.2.9 |
 
 **Acceptance:** Rating works via buttons and keyboard, transitions feel smooth.
 
