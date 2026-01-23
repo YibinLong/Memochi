@@ -172,15 +172,15 @@
 
 | Status | Task | Priority | Dependencies |
 |--------|------|----------|--------------|
-| [ ] | **Task 4.1.1:** Create NoteType TypeScript types and Zustand store | P0 | 1.2.1 |
-| [ ] | **Task 4.1.2:** Implement template rendering engine with field substitution | P0 | 2.3.4 |
-| [ ] | **Task 4.1.3:** Support `{{FieldName}}` basic substitution | P0 | 4.1.2 |
-| [ ] | **Task 4.1.4:** Support `{{FrontSide}}` on back template | P0 | 4.1.2 |
-| [ ] | **Task 4.1.5:** Support `{{cloze:FieldName}}` cloze deletion rendering | P0 | 4.1.2 |
-| [ ] | **Task 4.1.6:** Support `{{#FieldName}}...{{/FieldName}}` conditional sections | P0 | 4.1.2 |
-| [ ] | **Task 4.1.7:** Apply note type CSS styling to rendered cards | P0 | 4.1.2 |
-| [ ] | **Task 4.1.8:** Create note type editor UI for custom templates | P1 | 4.1.1-4.1.7 |
-| [ ] | **Task 4.1.9:** Write unit tests for template rendering | P0 | 4.1.2-4.1.7 |
+| [x] | **Task 4.1.1:** Create NoteType TypeScript types and Zustand store | P0 | 1.2.1 |
+| [x] | **Task 4.1.2:** Implement template rendering engine with field substitution | P0 | 2.3.4 |
+| [x] | **Task 4.1.3:** Support `{{FieldName}}` basic substitution | P0 | 4.1.2 |
+| [x] | **Task 4.1.4:** Support `{{FrontSide}}` on back template | P0 | 4.1.2 |
+| [x] | **Task 4.1.5:** Support `{{cloze:FieldName}}` cloze deletion rendering | P0 | 4.1.2 |
+| [x] | **Task 4.1.6:** Support `{{#FieldName}}...{{/FieldName}}` conditional sections | P0 | 4.1.2 |
+| [x] | **Task 4.1.7:** Apply note type CSS styling to rendered cards | P0 | 4.1.2 |
+| [x] | **Task 4.1.8:** Create note type editor UI for custom templates | P1 | 4.1.1-4.1.7 |
+| [x] | **Task 4.1.9:** Write unit tests for template rendering | P0 | 4.1.2-4.1.7 |
 
 **Acceptance:** Cards render correctly using note type templates with all substitution types.
 
