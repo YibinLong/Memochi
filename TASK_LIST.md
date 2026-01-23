@@ -355,12 +355,12 @@
 
 | Status | Task | Priority | Dependencies |
 |--------|------|----------|--------------|
-| [ ] | **Task 7.3.1:** Create progress bar component at top of screen | P0 | 7.1.1 |
-| [ ] | **Task 7.3.2:** Display cards done / cards remaining | P0 | 7.3.1, 6.2.4 |
-| [ ] | **Task 7.3.3:** Implement progress bar fade on inactivity (3 seconds) | P1 | 7.3.1 |
-| [ ] | **Task 7.3.4:** Create session complete screen with summary | P1 | 7.1.1 |
-| [ ] | **Task 7.3.5:** Display session stats (cards reviewed, time, accuracy) | P1 | 7.3.4, 6.2.6 |
-| [ ] | **Task 7.3.6:** Add "Return to Dashboard" button on completion | P1 | 7.3.4 |
+| [x] | **Task 7.3.1:** Create progress bar component at top of screen | P0 | 7.1.1 |
+| [x] | **Task 7.3.2:** Display cards done / cards remaining | P0 | 7.3.1, 6.2.4 |
+| [x] | **Task 7.3.3:** Implement progress bar fade on inactivity (3 seconds) | P1 | 7.3.1 |
+| [x] | **Task 7.3.4:** Create session complete screen with summary | P1 | 7.1.1 |
+| [x] | **Task 7.3.5:** Display session stats (cards reviewed, time, accuracy) | P1 | 7.3.4, 6.2.6 |
+| [x] | **Task 7.3.6:** Add "Return to Dashboard" button on completion | P1 | 7.3.4 |
 
 **Acceptance:** User can track progress during review, sees summary at end.
 
