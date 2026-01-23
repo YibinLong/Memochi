@@ -1,0 +1,5 @@
+[test]
+# Test configuration for Bun
+coverage = false
+coverageDir = "coverage"
+timeout = 5000
