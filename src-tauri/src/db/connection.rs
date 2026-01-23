@@ -32,6 +32,11 @@ pub fn get_db_path() -> PathBuf {
     data_dir.join("memochi.db")
 }
 
+/// Get the database path with Result type (for error handling)
+pub fn get_database_path() -> DbResult<PathBuf> {
+    Ok(get_db_path())
+}
+
 /// Create a new database connection
 pub fn create_connection() -> DbResult<Connection> {
     let path = get_db_path();
