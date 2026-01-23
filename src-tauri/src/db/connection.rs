@@ -69,3 +69,9 @@ pub fn create_memory_connection() -> DbResult<Connection> {
     )?;
     Ok(conn)
 }
+
+/// Alias for create_memory_connection (for testing)
+#[cfg(test)]
+pub fn create_test_connection() -> DbResult<Connection> {
+    create_memory_connection()
+}

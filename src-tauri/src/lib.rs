@@ -106,6 +106,12 @@ pub fn run() {
             commands::tag::delete_tag,
             commands::tag::merge_tags,
             commands::tag::bulk_update_tags,
+
+            // Bulk operation commands
+            commands::bulk::bulk_suspend_cards,
+            commands::bulk::bulk_unsuspend_cards,
+            commands::bulk::bulk_delete_notes,
+            commands::bulk::bulk_reset_cards,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

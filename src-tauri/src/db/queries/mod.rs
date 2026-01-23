@@ -1,5 +1,6 @@
 // Database queries
 
+pub mod bulk;
 pub mod deck;
 pub mod tag;
 

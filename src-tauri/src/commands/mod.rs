@@ -1,5 +1,6 @@
 // Tauri command handlers
 
+pub mod bulk;
 pub mod card;
 pub mod deck;
 pub mod import_export;
