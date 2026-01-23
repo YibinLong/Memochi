@@ -267,3 +267,95 @@ pub struct Highlight {
     pub field: String,
     pub text: String,
 }
+
+// ============================================================================
+// Extended Statistics (Story 9.1)
+// ============================================================================
+
+/// Daily review statistics
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct DailyReviewStats {
+    pub date: String,               // YYYY-MM-DD format
+    pub review_count: i32,
+    pub time_spent_ms: i64,
+    pub cards_studied: i32,         // Unique cards
+    pub new_cards: i32,             // Cards reviewed for the first time
+    pub again_count: i32,
+    pub hard_count: i32,
+    pub good_count: i32,
+    pub easy_count: i32,
+}
+
+/// Card state distribution for statistics
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CardStateDistribution {
+    pub new_count: i32,
+    pub learning_count: i32,
+    pub young_count: i32,           // Review cards with interval < 21 days
+    pub mature_count: i32,          // Review cards with interval >= 21 days
+    pub suspended_count: i32,
+}
+
+/// Review forecast for a single day
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ForecastDay {
+    pub date: String,               // YYYY-MM-DD format
+    pub due_count: i32,
+    pub cumulative_count: i32,      // Running total if reviews missed
+}
+
+/// Answer accuracy breakdown
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AnswerAccuracy {
+    pub total_reviews: i32,
+    pub again_count: i32,
+    pub hard_count: i32,
+    pub good_count: i32,
+    pub easy_count: i32,
+    pub again_percent: f64,
+    pub hard_percent: f64,
+    pub good_percent: f64,
+    pub easy_percent: f64,
+}
+
+/// Study streak information
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct StudyStreak {
+    pub current_streak: i32,
+    pub longest_streak: i32,
+    pub last_study_date: Option<String>,  // YYYY-MM-DD format
+    pub total_study_days: i32,
+}
+
+/// Retention rate statistics
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RetentionStats {
+    pub total_review_cards: i32,
+    pub cards_not_lapsed: i32,
+    pub retention_rate: f64,        // Percentage (0-100)
+    pub total_lapses: i32,
+}
+
+/// Interval distribution bucket
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct IntervalBucket {
+    pub min_days: i32,
+    pub max_days: i32,
+    pub label: String,
+    pub count: i32,
+}
+
+/// Comprehensive statistics response
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ComprehensiveStats {
+    pub basic: Stats,
+    pub daily_reviews: Vec<DailyReviewStats>,
+    pub card_distribution: CardStateDistribution,
+    pub forecast: Vec<ForecastDay>,
+    pub answer_accuracy: AnswerAccuracy,
+    pub streak: StudyStreak,
+    pub retention: RetentionStats,
+    pub interval_distribution: Vec<IntervalBucket>,
+    pub average_time_per_card_ms: i64,
+    pub total_time_studied_ms: i64,
+}

@@ -97,8 +97,19 @@ pub fn run() {
             commands::import_export::list_backups,
             commands::import_export::restore_backup,
 
-            // Stats command
+            // Stats commands
             commands::stats::get_stats,
+            commands::stats::get_daily_review_stats,
+            commands::stats::get_time_spent_per_day,
+            commands::stats::get_card_state_distribution,
+            commands::stats::get_review_forecast,
+            commands::stats::get_retention_stats,
+            commands::stats::get_answer_accuracy,
+            commands::stats::get_study_streak,
+            commands::stats::get_interval_distribution,
+            commands::stats::get_average_time_per_card,
+            commands::stats::get_total_time_studied,
+            commands::stats::get_comprehensive_stats,
 
             // Tag commands
             commands::tag::get_all_tags,

@@ -2,6 +2,7 @@
 
 pub mod bulk;
 pub mod deck;
+pub mod stats;
 pub mod tag;
 
 use chrono::{DateTime, Utc};
