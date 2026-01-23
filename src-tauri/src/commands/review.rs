@@ -59,10 +59,8 @@ pub fn submit_review(request: SubmitReviewRequest) -> Result<Card, String> {
     let conn = create_connection().map_err(|e| e.to_string())?;
 
     // Get the current card
-    let cards = queries::get_cards_by_deck(&conn, 0).map_err(|e| e.to_string())?; // TODO: fix this query
-    let card = cards
-        .into_iter()
-        .find(|c| c.id == request.card_id)
+    let card = queries::get_card_by_id(&conn, request.card_id)
+        .map_err(|e| e.to_string())?
         .ok_or("Card not found")?;
 
     // Calculate new schedule

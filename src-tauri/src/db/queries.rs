@@ -82,6 +82,33 @@ pub fn delete_deck(conn: &Connection, id: i64) -> DbResult<()> {
 // Card queries
 // ============================================================================
 
+pub fn get_card_by_id(conn: &Connection, id: i64) -> DbResult<Option<Card>> {
+    let mut stmt = conn.prepare(
+        "SELECT id, deck_id, front, back, state, due, interval, ease_factor, review_count, created_at, updated_at
+         FROM cards WHERE id = ?",
+    )?;
+
+    let card = stmt
+        .query_row([id], |row| {
+            Ok(Card {
+                id: row.get(0)?,
+                deck_id: row.get(1)?,
+                front: row.get(2)?,
+                back: row.get(3)?,
+                state: parse_card_state(row.get::<_, String>(4)?),
+                due: row.get(5)?,
+                interval: row.get(6)?,
+                ease_factor: row.get(7)?,
+                review_count: row.get(8)?,
+                created_at: row.get(9)?,
+                updated_at: row.get(10)?,
+            })
+        })
+        .ok();
+
+    Ok(card)
+}
+
 pub fn get_cards_by_deck(conn: &Connection, deck_id: i64) -> DbResult<Vec<Card>> {
     let mut stmt = conn.prepare(
         "SELECT id, deck_id, front, back, state, due, interval, ease_factor, review_count, created_at, updated_at
