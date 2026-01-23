@@ -1,8 +1,13 @@
 // Bulk operation command handlers
 // Story 8.5: Bulk Operations
+// Story 12.2: Data Safety - Includes automatic backup before destructive operations
 
 use serde::{Deserialize, Serialize};
-use crate::db::{connection::create_connection, queries};
+use crate::db::{
+    backup::{create_backup, BackupType},
+    connection::create_connection,
+    queries,
+};
 
 /// Request to update state of multiple cards
 #[derive(Debug, Serialize, Deserialize)]
@@ -34,8 +39,22 @@ pub fn bulk_unsuspend_cards(card_ids: Vec<i64>) -> Result<i32, String> {
 }
 
 /// Bulk delete notes (and all their associated cards)
+/// Creates automatic backup before destructive operation
 #[tauri::command]
 pub fn bulk_delete_notes(note_ids: Vec<i64>) -> Result<i32, String> {
+    // Create automatic backup before bulk delete (destructive operation)
+    if !note_ids.is_empty() {
+        if let Err(e) = create_backup(BackupType::AutoBeforeBulkDelete) {
+            eprintln!(
+                "[BACKUP] Warning: Failed to create automatic backup before bulk delete: {}",
+                e
+            );
+            // Continue with deletion even if backup fails
+        } else {
+            eprintln!("[BACKUP] Created automatic backup before bulk delete of {} notes", note_ids.len());
+        }
+    }
+
     let conn = create_connection().map_err(|e| e.to_string())?;
     queries::bulk::bulk_delete_notes(&conn, &note_ids)
         .map_err(|e| e.to_string())

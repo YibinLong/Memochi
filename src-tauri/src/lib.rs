@@ -119,6 +119,9 @@ pub fn run() {
             commands::import_export::backup_database,
             commands::import_export::list_backups,
             commands::import_export::restore_backup,
+            commands::import_export::delete_backup_file,
+            commands::import_export::get_backup_total_size,
+            commands::import_export::get_database_path,
             commands::import_export::preview_csv,
             commands::import_export::import_csv,
 

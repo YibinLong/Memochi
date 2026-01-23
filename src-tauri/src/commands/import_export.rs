@@ -1,7 +1,8 @@
 // Import/Export command handlers
+// Story 12.2: Data Safety - Includes automatic backup before destructive operations
 
-use chrono::Utc;
 use serde::{Deserialize, Serialize};
+use std::path::Path;
 
 use crate::apkg::{
     exporter::{collect_export_data, export_apkg_full, ExportOptions, ExportStats},
@@ -10,6 +11,10 @@ use crate::apkg::{
 use crate::csv_import::{
     self, CsvConfig, CsvImportOptions, CsvImportResult as CsvImportResultInternal, CsvPreview,
     DuplicateMode, FieldMapping,
+};
+use crate::db::backup::{
+    create_backup, delete_backup, get_total_backup_size, list_all_backups, restore_from_backup,
+    BackupInfo, BackupType,
 };
 use crate::db::connection::create_connection;
 
@@ -98,11 +103,25 @@ fn default_true() -> bool {
 }
 
 /// Backup result
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Clone)]
+#[serde(rename_all = "camelCase")]
 pub struct BackupResult {
     pub path: String,
     pub size_bytes: u64,
     pub timestamp: String,
+    #[serde(default)]
+    pub backup_type: String,
+}
+
+impl From<BackupInfo> for BackupResult {
+    fn from(info: BackupInfo) -> Self {
+        Self {
+            path: info.path.to_string_lossy().to_string(),
+            size_bytes: info.size_bytes,
+            timestamp: info.timestamp,
+            backup_type: info.backup_type.prefix().to_string(),
+        }
+    }
 }
 
 // ============================================================================
@@ -121,6 +140,14 @@ pub async fn import_apkg(path: String) -> Result<ImportResult, String> {
 }
 
 fn import_apkg_sync(path: &str) -> Result<ImportResult, String> {
+    // Create automatic backup before import (destructive operation)
+    if let Err(e) = create_backup(BackupType::AutoBeforeImport) {
+        eprintln!("[BACKUP] Warning: Failed to create automatic backup before import: {}", e);
+        // Continue with import even if backup fails - just warn
+    } else {
+        eprintln!("[BACKUP] Created automatic backup before APKG import");
+    }
+
     // Parse the APKG file
     let parsed = parse_apkg_full(path).map_err(|e| format!("Failed to parse APKG: {}", e))?;
 
@@ -168,152 +195,78 @@ fn export_apkg_sync(request: &ExportRequest) -> Result<ExportResult, String> {
     Ok(ExportResult::from(stats))
 }
 
-/// Create a backup of the database
+/// Create a backup of the database (manual backup)
 #[tauri::command]
 pub async fn backup_database() -> Result<BackupResult, String> {
-    tokio::task::spawn_blocking(|| {
-        backup_database_sync()
-    })
-    .await
-    .map_err(|e| format!("Task join error: {}", e))?
+    tokio::task::spawn_blocking(|| backup_database_sync())
+        .await
+        .map_err(|e| format!("Task join error: {}", e))?
 }
 
 fn backup_database_sync() -> Result<BackupResult, String> {
-    // Get database path
-    let db_path = crate::db::connection::get_database_path()
-        .map_err(|e| format!("Failed to get database path: {}", e))?;
-
-    // Create backup directory
-    let backup_dir = db_path
-        .parent()
-        .ok_or("Invalid database path")?
-        .join("backups");
-    std::fs::create_dir_all(&backup_dir)
-        .map_err(|e| format!("Failed to create backup directory: {}", e))?;
-
-    // Generate backup filename with timestamp
-    let timestamp = Utc::now().format("%Y%m%d_%H%M%S").to_string();
-    let backup_filename = format!("memochi_backup_{}.db", timestamp);
-    let backup_path = backup_dir.join(&backup_filename);
-
-    // Copy database file
-    std::fs::copy(&db_path, &backup_path)
-        .map_err(|e| format!("Failed to copy database: {}", e))?;
-
-    // Get backup file size
-    let metadata = std::fs::metadata(&backup_path)
-        .map_err(|e| format!("Failed to get backup metadata: {}", e))?;
-
-    Ok(BackupResult {
-        path: backup_path.to_string_lossy().to_string(),
-        size_bytes: metadata.len(),
-        timestamp,
-    })
+    let backup_info = create_backup(BackupType::Manual)?;
+    Ok(BackupResult::from(backup_info))
 }
 
 /// List available backups
 #[tauri::command]
 pub async fn list_backups() -> Result<Vec<BackupResult>, String> {
-    tokio::task::spawn_blocking(|| {
-        list_backups_sync()
-    })
-    .await
-    .map_err(|e| format!("Task join error: {}", e))?
+    tokio::task::spawn_blocking(|| list_backups_sync())
+        .await
+        .map_err(|e| format!("Task join error: {}", e))?
 }
 
 fn list_backups_sync() -> Result<Vec<BackupResult>, String> {
-    let db_path = crate::db::connection::get_database_path()
-        .map_err(|e| format!("Failed to get database path: {}", e))?;
-
-    let backup_dir = db_path
-        .parent()
-        .ok_or("Invalid database path")?
-        .join("backups");
-
-    if !backup_dir.exists() {
-        return Ok(Vec::new());
-    }
-
-    let mut backups = Vec::new();
-
-    for entry in std::fs::read_dir(&backup_dir)
-        .map_err(|e| format!("Failed to read backup directory: {}", e))?
-    {
-        let entry = entry.map_err(|e| format!("Failed to read directory entry: {}", e))?;
-        let path = entry.path();
-
-        if path.extension().map(|e| e == "db").unwrap_or(false) {
-            let filename = path
-                .file_name()
-                .and_then(|n| n.to_str())
-                .unwrap_or("unknown");
-
-            // Extract timestamp from filename (memochi_backup_YYYYMMDD_HHMMSS.db)
-            let timestamp = filename
-                .strip_prefix("memochi_backup_")
-                .and_then(|s| s.strip_suffix(".db"))
-                .unwrap_or("unknown")
-                .to_string();
-
-            let metadata = std::fs::metadata(&path)
-                .map_err(|e| format!("Failed to get file metadata: {}", e))?;
-
-            backups.push(BackupResult {
-                path: path.to_string_lossy().to_string(),
-                size_bytes: metadata.len(),
-                timestamp,
-            });
-        }
-    }
-
-    // Sort by timestamp descending (newest first)
-    backups.sort_by(|a, b| b.timestamp.cmp(&a.timestamp));
-
-    Ok(backups)
+    let backups = list_all_backups()?;
+    Ok(backups.into_iter().map(BackupResult::from).collect())
 }
 
 /// Restore from a backup
 #[tauri::command]
 pub async fn restore_backup(backup_path: String) -> Result<(), String> {
+    tokio::task::spawn_blocking(move || restore_backup_sync(&backup_path))
+        .await
+        .map_err(|e| format!("Task join error: {}", e))?
+}
+
+fn restore_backup_sync(backup_path: &str) -> Result<(), String> {
+    // Create automatic backup before restore (destructive operation)
+    if let Err(e) = create_backup(BackupType::AutoBeforeRestore) {
+        eprintln!("[BACKUP] Warning: Failed to create automatic backup before restore: {}", e);
+        // Continue with restore even if backup fails
+    } else {
+        eprintln!("[BACKUP] Created automatic backup before restore");
+    }
+
+    let backup = Path::new(backup_path);
+    restore_from_backup(backup)
+}
+
+/// Delete a specific backup
+#[tauri::command]
+pub async fn delete_backup_file(backup_path: String) -> Result<(), String> {
     tokio::task::spawn_blocking(move || {
-        restore_backup_sync(&backup_path)
+        let path = Path::new(&backup_path);
+        delete_backup(path)
     })
     .await
     .map_err(|e| format!("Task join error: {}", e))?
 }
 
-fn restore_backup_sync(backup_path: &str) -> Result<(), String> {
-    let db_path = crate::db::connection::get_database_path()
-        .map_err(|e| format!("Failed to get database path: {}", e))?;
+/// Get total size of all backups in bytes
+#[tauri::command]
+pub async fn get_backup_total_size() -> Result<u64, String> {
+    tokio::task::spawn_blocking(|| get_total_backup_size())
+        .await
+        .map_err(|e| format!("Task join error: {}", e))?
+}
 
-    let backup = std::path::Path::new(backup_path);
-    if !backup.exists() {
-        return Err("Backup file not found".to_string());
-    }
-
-    // Create a backup of current database before restoring
-    let timestamp = Utc::now().format("%Y%m%d_%H%M%S").to_string();
-    let pre_restore_backup = db_path
-        .parent()
-        .ok_or("Invalid database path")?
-        .join("backups")
-        .join(format!("pre_restore_{}.db", timestamp));
-
-    std::fs::create_dir_all(
-        pre_restore_backup
-            .parent()
-            .ok_or("Invalid backup path")?,
-    )
-    .map_err(|e| format!("Failed to create backup directory: {}", e))?;
-
-    std::fs::copy(&db_path, &pre_restore_backup)
-        .map_err(|e| format!("Failed to create pre-restore backup: {}", e))?;
-
-    // Restore from backup
-    std::fs::copy(backup, &db_path)
-        .map_err(|e| format!("Failed to restore backup: {}", e))?;
-
-    Ok(())
+/// Get database path for display in settings
+#[tauri::command]
+pub async fn get_database_path() -> Result<String, String> {
+    Ok(crate::db::connection::get_db_path()
+        .to_string_lossy()
+        .to_string())
 }
 
 // ============================================================================
