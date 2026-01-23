@@ -562,12 +562,12 @@
 
 | Status | Task | Priority | Dependencies |
 |--------|------|----------|--------------|
-| [ ] | **Task 10.3.1:** Create toast notification component | P1 | 1.1.6 |
-| [ ] | **Task 10.3.2:** Implement toast animation (slide in from top-right) | P1 | 10.3.1 |
-| [ ] | **Task 10.3.3:** Create toast store for managing notifications | P1 | 10.3.1 |
-| [ ] | **Task 10.3.4:** Add success toasts for save, delete, import, export | P1 | 10.3.3 |
-| [ ] | **Task 10.3.5:** Add error toasts with clear messages | P1 | 10.3.3 |
-| [ ] | **Task 10.3.6:** Auto-dismiss toasts after 3 seconds | P1 | 10.3.1 |
+| [x] | **Task 10.3.1:** Create toast notification component | P1 | 1.1.6 |
+| [x] | **Task 10.3.2:** Implement toast animation (slide in from top-right) | P1 | 10.3.1 |
+| [x] | **Task 10.3.3:** Create toast store for managing notifications | P1 | 10.3.1 |
+| [x] | **Task 10.3.4:** Add success toasts for save, delete, import, export | P1 | 10.3.3 |
+| [x] | **Task 10.3.5:** Add error toasts with clear messages | P1 | 10.3.3 |
+| [x] | **Task 10.3.6:** Auto-dismiss toasts after 3 seconds | P1 | 10.3.1 |
 
 **Acceptance:** Users receive clear feedback for all actions.
 
