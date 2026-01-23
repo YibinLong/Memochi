@@ -216,6 +216,24 @@ export interface UpdateDeckRequest {
   description?: string;
 }
 
+export interface RenameDeckRequest {
+  id: number;
+  oldName: string;
+  newName: string;
+}
+
+export interface DeleteDeckRequest {
+  id: number;
+  targetDeckId?: number;
+  deleteChildren: boolean;
+  deckName?: string;
+}
+
+export interface BulkMoveCardsRequest {
+  cardIds: number[];
+  deckId: number;
+}
+
 export interface CreateCardRequest {
   deckId: number;
   front: string;

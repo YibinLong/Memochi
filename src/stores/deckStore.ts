@@ -2,7 +2,15 @@
 
 import { create } from "zustand";
 import { invoke } from "@tauri-apps/api/core";
-import type { Deck, CreateDeckRequest, UpdateDeckRequest } from "../types";
+import type {
+  Deck,
+  DeckStats,
+  CreateDeckRequest,
+  UpdateDeckRequest,
+  RenameDeckRequest,
+  DeleteDeckRequest,
+  BulkMoveCardsRequest,
+} from "../types";
 
 // Hierarchical deck node for tree display
 export interface DeckTreeNode {
@@ -15,6 +23,7 @@ export interface DeckTreeNode {
 interface DeckState {
   decks: Deck[];
   deckTree: DeckTreeNode[];
+  deckStats: Map<number, DeckStats>;
   selectedDeck: Deck | null;
   isLoading: boolean;
   error: string | null;
@@ -26,12 +35,24 @@ interface DeckActions {
   fetchDecks: () => Promise<void>;
   // Get a specific deck by ID
   getDeck: (id: number) => Promise<Deck | null>;
+  // Get deck statistics
+  getDeckStats: (deckId: number) => Promise<DeckStats | null>;
+  // Get recursive deck statistics (includes children)
+  getDeckStatsRecursive: (deckName: string) => Promise<DeckStats | null>;
+  // Get child deck names
+  getChildDecks: (parentName: string) => Promise<string[]>;
   // Create a new deck
   createDeck: (request: CreateDeckRequest) => Promise<number | null>;
   // Update an existing deck
   updateDeck: (request: UpdateDeckRequest) => Promise<boolean>;
-  // Delete a deck
+  // Delete a deck (simple)
   deleteDeck: (id: number) => Promise<boolean>;
+  // Rename a deck and cascade to children
+  renameDeck: (request: RenameDeckRequest) => Promise<number>;
+  // Delete a deck with options (reassign cards, delete children)
+  deleteDeckWithOptions: (request: DeleteDeckRequest) => Promise<[number, number]>;
+  // Move multiple cards to a deck
+  bulkMoveCards: (request: BulkMoveCardsRequest) => Promise<number>;
   // Select a deck
   selectDeck: (deck: Deck | null) => void;
   // Clear error
@@ -106,10 +127,27 @@ export function getDeckDisplayName(deckName: string): string {
   return parts[parts.length - 1] ?? deckName;
 }
 
+/**
+ * Get the parent deck name, or null if top-level
+ */
+export function getParentDeckName(deckName: string): string | null {
+  const parts = deckName.split("::");
+  if (parts.length <= 1) return null;
+  return parts.slice(0, -1).join("::");
+}
+
+/**
+ * Check if a deck is a child of another deck
+ */
+export function isChildOf(childName: string, parentName: string): boolean {
+  return childName.startsWith(parentName + "::");
+}
+
 export const useDeckStore = create<DeckStore>()((set, get) => ({
   // Initial state
   decks: [],
   deckTree: [],
+  deckStats: new Map(),
   selectedDeck: null,
   isLoading: false,
   error: null,
@@ -144,6 +182,49 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
         error instanceof Error ? error.message : String(error);
       set({ error: errorMessage });
       return null;
+    }
+  },
+
+  getDeckStats: async (deckId: number) => {
+    try {
+      const stats = await invoke<DeckStats>("get_deck_stats", { deckId });
+      const { deckStats } = get();
+      const newStats = new Map(deckStats);
+      newStats.set(deckId, stats);
+      set({ deckStats: newStats });
+      return stats;
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
+      set({ error: errorMessage });
+      return null;
+    }
+  },
+
+  getDeckStatsRecursive: async (deckName: string) => {
+    try {
+      const stats = await invoke<DeckStats>("get_deck_stats_recursive", { deckName });
+      const { deckStats } = get();
+      const newStats = new Map(deckStats);
+      newStats.set(stats.deckId, stats);
+      set({ deckStats: newStats });
+      return stats;
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
+      set({ error: errorMessage });
+      return null;
+    }
+  },
+
+  getChildDecks: async (parentName: string) => {
+    try {
+      return await invoke<string[]>("get_child_decks", { parentName });
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
+      set({ error: errorMessage });
+      return [];
     }
   },
 
@@ -192,16 +273,82 @@ export const useDeckStore = create<DeckStore>()((set, get) => ({
       // Refresh the list
       await get().fetchDecks();
       // Clear selection if the deleted one was selected
-      const { selectedDeck } = get();
+      const { selectedDeck, deckStats } = get();
       if (selectedDeck && selectedDeck.id === id) {
         set({ selectedDeck: null });
       }
+      // Remove stats for deleted deck
+      const newStats = new Map(deckStats);
+      newStats.delete(id);
+      set({ deckStats: newStats });
       return true;
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
       set({ error: errorMessage, isLoading: false });
       return false;
+    }
+  },
+
+  renameDeck: async (request: RenameDeckRequest) => {
+    set({ isLoading: true, error: null });
+    try {
+      const count = await invoke<number>("rename_deck", { request });
+      // Refresh the list
+      await get().fetchDecks();
+      // Update selected if it was renamed
+      const { selectedDeck } = get();
+      if (selectedDeck && selectedDeck.id === request.id) {
+        const updated = get().decks.find((d) => d.id === request.id);
+        if (updated) {
+          set({ selectedDeck: updated });
+        }
+      }
+      return count;
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
+      set({ error: errorMessage, isLoading: false });
+      return 0;
+    }
+  },
+
+  deleteDeckWithOptions: async (request: DeleteDeckRequest) => {
+    set({ isLoading: true, error: null });
+    try {
+      const result = await invoke<[number, number]>("delete_deck_with_options", { request });
+      // Refresh the list
+      await get().fetchDecks();
+      // Clear selection if the deleted one was selected
+      const { selectedDeck, deckStats } = get();
+      if (selectedDeck && selectedDeck.id === request.id) {
+        set({ selectedDeck: null });
+      }
+      // Remove stats for deleted deck
+      const newStats = new Map(deckStats);
+      newStats.delete(request.id);
+      set({ deckStats: newStats });
+      return result;
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
+      set({ error: errorMessage, isLoading: false });
+      return [0, 0];
+    }
+  },
+
+  bulkMoveCards: async (request: BulkMoveCardsRequest) => {
+    set({ isLoading: true, error: null });
+    try {
+      const count = await invoke<number>("bulk_move_cards", { request });
+      // Refresh deck stats as card counts may have changed
+      set({ isLoading: false, deckStats: new Map() });
+      return count;
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
+      set({ error: errorMessage, isLoading: false });
+      return 0;
     }
   },
 

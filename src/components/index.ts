@@ -10,3 +10,4 @@ export { CardEditor } from "./CardEditor";
 export { FieldInput } from "./FieldInput";
 export { TagInput } from "./TagInput";
 export { RichTextToolbar, handleRichTextShortcut } from "./RichTextToolbar";
+export { DeckDialog } from "./DeckDialog";
