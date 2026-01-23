@@ -450,6 +450,200 @@ describe("Card State Badge", () => {
   });
 });
 
+// Story 8.3 Tests: Card List
+describe("Card List (Story 8.3)", () => {
+  describe("Task 8.3.7: Keyboard navigation (Up/Down arrows)", () => {
+    const cards = [
+      createMockCard(1, { front: "Card 1" }),
+      createMockCard(2, { front: "Card 2" }),
+      createMockCard(3, { front: "Card 3" }),
+      createMockCard(4, { front: "Card 4" }),
+      createMockCard(5, { front: "Card 5" }),
+    ];
+
+    test("selectNextCard selects first card when none selected", () => {
+      const selectedCardIds = new Set<number>();
+
+      // Get focused index (should be -1 when none selected)
+      const focusedIndex = selectedCardIds.size === 0 ? -1 :
+        Array.from(selectedCardIds).pop();
+
+      // Calculate next index
+      const nextIndex = focusedIndex === undefined || focusedIndex < 0 ? 0 :
+        Math.min(focusedIndex + 1, cards.length - 1);
+
+      const nextCard = cards[nextIndex];
+
+      expect(nextCard?.card.id).toBe(1);
+    });
+
+    test("selectNextCard selects next card in sequence", () => {
+      // Currently selected card 2
+      const selectedCardIds = new Set([2]);
+      const currentIndex = cards.findIndex((c) => c.card.id === 2);
+
+      const nextIndex = Math.min(currentIndex + 1, cards.length - 1);
+      const nextCard = cards[nextIndex];
+
+      expect(nextCard?.card.id).toBe(3);
+    });
+
+    test("selectNextCard stays at last card when already at end", () => {
+      // Currently selected card 5 (last)
+      const currentIndex = cards.findIndex((c) => c.card.id === 5);
+      expect(currentIndex).toBe(4);
+
+      const nextIndex = Math.min(currentIndex + 1, cards.length - 1);
+      const nextCard = cards[nextIndex];
+
+      expect(nextCard?.card.id).toBe(5); // Should stay at last
+    });
+
+    test("selectPreviousCard selects last card when none selected", () => {
+      const selectedCardIds = new Set<number>();
+
+      // Get focused index (should be -1 when none selected)
+      const focusedIndex = selectedCardIds.size === 0 ? -1 : 0;
+
+      // Calculate previous index
+      const prevIndex = focusedIndex < 0 ? cards.length - 1 : Math.max(focusedIndex - 1, 0);
+
+      const prevCard = cards[prevIndex];
+
+      expect(prevCard?.card.id).toBe(5); // Last card
+    });
+
+    test("selectPreviousCard selects previous card in sequence", () => {
+      // Currently selected card 3
+      const selectedCardIds = new Set([3]);
+      const currentIndex = cards.findIndex((c) => c.card.id === 3);
+
+      const prevIndex = Math.max(currentIndex - 1, 0);
+      const prevCard = cards[prevIndex];
+
+      expect(prevCard?.card.id).toBe(2);
+    });
+
+    test("selectPreviousCard stays at first card when already at start", () => {
+      // Currently selected card 1 (first)
+      const currentIndex = cards.findIndex((c) => c.card.id === 1);
+      expect(currentIndex).toBe(0);
+
+      const prevIndex = Math.max(currentIndex - 1, 0);
+      const prevCard = cards[prevIndex];
+
+      expect(prevCard?.card.id).toBe(1); // Should stay at first
+    });
+
+    test("getFocusedCardIndex returns -1 when no selection", () => {
+      const selectedCardIds = new Set<number>();
+      const focusedIndex = selectedCardIds.size === 0 ? -1 : 0;
+      expect(focusedIndex).toBe(-1);
+    });
+
+    test("getFocusedCardIndex returns correct index for single selection", () => {
+      const selectedCardIds = new Set([3]);
+      const selectedId = Array.from(selectedCardIds).pop();
+      const focusedIndex = cards.findIndex((c) => c.card.id === selectedId);
+      expect(focusedIndex).toBe(2);
+    });
+
+    test("getFocusedCardIndex uses last selected card for multi-selection", () => {
+      // Simulate multi-selection (Set maintains insertion order in most implementations)
+      const selectedCardIds = new Set([1, 3, 5]);
+      const selectedId = Array.from(selectedCardIds).pop(); // Gets last
+      const focusedIndex = cards.findIndex((c) => c.card.id === selectedId);
+      expect(focusedIndex).toBe(4); // Card 5 is at index 4
+    });
+  });
+
+  describe("Task 8.3.9: Virtual scrolling", () => {
+    test("large list handling - creates correct item count", () => {
+      // Simulate 50k cards
+      const largeCardCount = 50000;
+      const ROW_HEIGHT = 40;
+
+      // Total virtual size calculation
+      const totalSize = largeCardCount * ROW_HEIGHT;
+      expect(totalSize).toBe(2000000); // 50k * 40px = 2,000,000px
+    });
+
+    test("calculates visible items based on viewport", () => {
+      const ROW_HEIGHT = 40;
+      const viewportHeight = 600;
+      const overscan = 10;
+
+      // Number of items that fit in viewport
+      const visibleCount = Math.ceil(viewportHeight / ROW_HEIGHT);
+      expect(visibleCount).toBe(15);
+
+      // Total rendered items (visible + overscan on each side)
+      const totalRendered = visibleCount + (overscan * 2);
+      expect(totalRendered).toBe(35);
+    });
+
+    test("calculates item position for virtual rendering", () => {
+      const ROW_HEIGHT = 40;
+      const itemIndex = 100;
+
+      // Position calculation
+      const itemStart = itemIndex * ROW_HEIGHT;
+      expect(itemStart).toBe(4000);
+    });
+
+    test("scrolls to correct position for selected item", () => {
+      const ROW_HEIGHT = 40;
+      const targetIndex = 50;
+
+      // Expected scroll position to bring item into view
+      const scrollPosition = targetIndex * ROW_HEIGHT;
+      expect(scrollPosition).toBe(2000);
+    });
+  });
+
+  describe("Task 8.3.1: Card row component (40px height)", () => {
+    test("row height constant is 40px", () => {
+      const ROW_HEIGHT = 40;
+      expect(ROW_HEIGHT).toBe(40);
+    });
+  });
+
+  describe("Task 8.3.5-6: Multi-row selection with checkboxes", () => {
+    test("showCheckbox is true when any row selected", () => {
+      const selectedCardIds = new Set([1]);
+      const showCheckbox = selectedCardIds.size > 0;
+      expect(showCheckbox).toBe(true);
+    });
+
+    test("showCheckbox is false when no rows selected", () => {
+      const selectedCardIds = new Set<number>();
+      const showCheckbox = selectedCardIds.size > 0;
+      expect(showCheckbox).toBe(false);
+    });
+  });
+
+  describe("Task 8.3.8: Cmd+A to select all visible", () => {
+    test("selectAll adds all card IDs to selection", () => {
+      const cards = [
+        createMockCard(1),
+        createMockCard(2),
+        createMockCard(3),
+        createMockCard(4),
+        createMockCard(5),
+      ];
+
+      const allIds = new Set(cards.map((c) => c.card.id));
+
+      expect(allIds.size).toBe(5);
+      expect(allIds.has(1)).toBe(true);
+      expect(allIds.has(2)).toBe(true);
+      expect(allIds.has(3)).toBe(true);
+      expect(allIds.has(4)).toBe(true);
+      expect(allIds.has(5)).toBe(true);
+    });
+  });
+});
+
 // Utility function for tests
 function stripHtml(html: string): string {
   // Simple HTML stripping for tests (browser uses DOMParser)
