@@ -642,6 +642,30 @@ body {
 }
 
 /* ============================================================================
+   Skeleton Loading Animations
+   ============================================================================ */
+
+.skeleton-wave {
+  background: linear-gradient(
+    90deg,
+    var(--bg-tertiary) 0%,
+    var(--bg-hover) 50%,
+    var(--bg-tertiary) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-wave 1.5s ease-in-out infinite;
+}
+
+@keyframes skeleton-wave {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* ============================================================================
    Accessibility - Reduced Motion
    ============================================================================ */
 
