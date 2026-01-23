@@ -1,7 +1,7 @@
 // Card Renderer component for displaying rendered card content
 
 import { useMemo } from "react";
-import { renderCard, applyCardStyling } from "../utils/templateRenderer";
+import { renderCard, applyCardStyling, isMarkdownEnabled } from "../utils/templateRenderer";
 import type { FieldDefinition } from "../types";
 
 interface CardRendererProps {
@@ -23,6 +23,8 @@ interface CardRendererProps {
   isDarkMode?: boolean;
   /** Additional className for the container */
   className?: string;
+  /** Override markdown setting (if not set, determined from CSS) */
+  markdownEnabled?: boolean;
 }
 
 /**
@@ -38,19 +40,23 @@ export function CardRenderer({
   clozeOrdinal,
   isDarkMode = false,
   className = "",
+  markdownEnabled,
 }: CardRendererProps) {
+  // Determine if markdown is enabled (from prop or CSS convention)
+  const useMarkdown = markdownEnabled ?? isMarkdownEnabled(css);
+
   // Render the card content
   const { front, back } = useMemo(() => {
-    return renderCard(qfmt, afmt, fields, fieldValues, clozeOrdinal);
-  }, [qfmt, afmt, fields, fieldValues, clozeOrdinal]);
+    return renderCard(qfmt, afmt, fields, fieldValues, clozeOrdinal, useMarkdown);
+  }, [qfmt, afmt, fields, fieldValues, clozeOrdinal, useMarkdown]);
 
   // Get the content for the current side
   const content = side === "front" ? front : back;
 
   // Apply styling
   const styledContent = useMemo(() => {
-    return applyCardStyling(content, css, isDarkMode);
-  }, [content, css, isDarkMode]);
+    return applyCardStyling(content, css, isDarkMode, useMarkdown);
+  }, [content, css, isDarkMode, useMarkdown]);
 
   return (
     <div
@@ -77,6 +83,8 @@ interface CardPreviewProps {
   isDarkMode?: boolean;
   /** Additional className for the container */
   className?: string;
+  /** Override markdown setting (if not set, determined from CSS) */
+  markdownEnabled?: boolean;
 }
 
 /**
@@ -91,6 +99,7 @@ export function CardPreview({
   clozeOrdinal,
   isDarkMode = false,
   className = "",
+  markdownEnabled,
 }: CardPreviewProps) {
   return (
     <div className={`space-y-4 ${className}`}>
@@ -108,6 +117,7 @@ export function CardPreview({
             side="front"
             clozeOrdinal={clozeOrdinal}
             isDarkMode={isDarkMode}
+            markdownEnabled={markdownEnabled}
           />
         </div>
       </div>
@@ -126,6 +136,7 @@ export function CardPreview({
             side="back"
             clozeOrdinal={clozeOrdinal}
             isDarkMode={isDarkMode}
+            markdownEnabled={markdownEnabled}
           />
         </div>
       </div>

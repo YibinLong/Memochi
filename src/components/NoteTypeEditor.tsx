@@ -11,6 +11,7 @@ import type {
   UpdateNoteTypeRequest,
 } from "../types";
 import { DEFAULT_CSS } from "../stores/noteTypeStore";
+import { isMarkdownEnabled } from "../utils/templateRenderer";
 
 interface NoteTypeEditorProps {
   isOpen: boolean;
@@ -32,8 +33,9 @@ export function NoteTypeEditor({
   const [fields, setFields] = useState<FieldDefinition[]>([]);
   const [templates, setTemplates] = useState<CardTemplate[]>([]);
   const [css, setCss] = useState(DEFAULT_CSS);
+  const [markdownEnabled, setMarkdownEnabled] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState<"fields" | "templates" | "css">("fields");
+  const [activeTab, setActiveTab] = useState<"fields" | "templates" | "css" | "markdown">("fields");
   const [selectedTemplateIndex, setSelectedTemplateIndex] = useState(0);
 
   // Initialize form when noteType changes
@@ -43,6 +45,7 @@ export function NoteTypeEditor({
       setFields([...noteType.fields]);
       setTemplates([...noteType.templates]);
       setCss(noteType.css);
+      setMarkdownEnabled(isMarkdownEnabled(noteType.css));
     } else {
       // Default for new note type
       setName("");
@@ -59,6 +62,7 @@ export function NoteTypeEditor({
         },
       ]);
       setCss(DEFAULT_CSS);
+      setMarkdownEnabled(false);
     }
     setActiveTab("fields");
     setSelectedTemplateIndex(0);
@@ -133,6 +137,24 @@ export function NoteTypeEditor({
     }
   }, [templates, selectedTemplateIndex]);
 
+  // Markdown toggle handler - adds/removes marker comment from CSS
+  const handleMarkdownToggle = useCallback((enabled: boolean) => {
+    setMarkdownEnabled(enabled);
+    setCss((prevCss) => {
+      const marker = "/* markdown-enabled */";
+      const hasMarker = prevCss.includes(marker);
+
+      if (enabled && !hasMarker) {
+        // Add marker at the beginning of CSS
+        return `${marker}\n${prevCss}`;
+      } else if (!enabled && hasMarker) {
+        // Remove marker from CSS
+        return prevCss.replace(`${marker}\n`, "").replace(marker, "");
+      }
+      return prevCss;
+    });
+  }, []);
+
   // Save handler
   const handleSave = async () => {
     if (!name.trim()) return;
@@ -188,7 +210,7 @@ export function NoteTypeEditor({
         {/* Tabs */}
         <div className="border-b border-gray-200">
           <nav className="-mb-px flex space-x-8">
-            {(["fields", "templates", "css"] as const).map((tab) => (
+            {(["fields", "templates", "css", "markdown"] as const).map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
@@ -390,11 +412,91 @@ export function NoteTypeEditor({
 
               <Button
                 variant="secondary"
-                onClick={() => setCss(DEFAULT_CSS)}
+                onClick={() => {
+                  setCss(DEFAULT_CSS);
+                  setMarkdownEnabled(false);
+                }}
                 className="text-sm"
               >
                 Reset to Default
               </Button>
+            </div>
+          )}
+
+          {/* Markdown tab */}
+          {activeTab === "markdown" && (
+            <div className="space-y-6">
+              <p className="text-sm text-gray-500">
+                Enable markdown rendering to format card content using markdown syntax.
+              </p>
+
+              {/* Markdown toggle */}
+              <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                <div>
+                  <div className="font-medium text-gray-900">Enable Markdown</div>
+                  <div className="text-sm text-gray-500">
+                    Render markdown syntax in field values
+                  </div>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={markdownEnabled}
+                    onChange={(e) => handleMarkdownToggle(e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-indigo-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                </label>
+              </div>
+
+              {/* Markdown syntax help */}
+              <div className="text-sm bg-gray-50 p-4 rounded-lg">
+                <p className="font-medium text-gray-900 mb-3">Supported Markdown Syntax:</p>
+                <div className="grid grid-cols-2 gap-4 text-gray-600">
+                  <div>
+                    <code className="bg-gray-200 px-1 rounded">**bold**</code>
+                    <span className="ml-2">→ <strong>bold</strong></span>
+                  </div>
+                  <div>
+                    <code className="bg-gray-200 px-1 rounded">*italic*</code>
+                    <span className="ml-2">→ <em>italic</em></span>
+                  </div>
+                  <div>
+                    <code className="bg-gray-200 px-1 rounded"># Heading</code>
+                    <span className="ml-2">→ Heading</span>
+                  </div>
+                  <div>
+                    <code className="bg-gray-200 px-1 rounded">`code`</code>
+                    <span className="ml-2">→ <code className="bg-gray-200 px-1 rounded text-xs">code</code></span>
+                  </div>
+                  <div>
+                    <code className="bg-gray-200 px-1 rounded">- list item</code>
+                    <span className="ml-2">→ • list item</span>
+                  </div>
+                  <div>
+                    <code className="bg-gray-200 px-1 rounded">[link](url)</code>
+                    <span className="ml-2">→ <span className="text-indigo-600 underline">link</span></span>
+                  </div>
+                  <div>
+                    <code className="bg-gray-200 px-1 rounded">&gt; quote</code>
+                    <span className="ml-2">→ blockquote</span>
+                  </div>
+                  <div>
+                    <code className="bg-gray-200 px-1 rounded">~~strike~~</code>
+                    <span className="ml-2">→ <s>strike</s></span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Note about cloze compatibility */}
+              <div className="text-sm bg-blue-50 text-blue-800 p-4 rounded-lg">
+                <p className="font-medium mb-1">Note:</p>
+                <p>
+                  Markdown rendering is compatible with cloze deletions. Cloze syntax like{" "}
+                  <code className="bg-blue-100 px-1 rounded">{"{{c1::answer}}"}</code>{" "}
+                  will be preserved and rendered correctly.
+                </p>
+              </div>
             </div>
           )}
         </div>

@@ -2,6 +2,7 @@
 // Supports: {{FieldName}}, {{FrontSide}}, {{cloze:FieldName}}, {{#FieldName}}...{{/FieldName}}
 
 import type { FieldDefinition } from "../types";
+import { parseMarkdownWithCloze } from "./markdownParser";
 
 /**
  * Context for rendering templates
@@ -15,6 +16,8 @@ export interface RenderContext {
   frontSide?: string;
   /** For cloze cards: which cloze number to reveal (1-based) */
   clozeOrdinal?: number;
+  /** Whether to render markdown in field values */
+  markdownEnabled?: boolean;
 }
 
 /**
@@ -38,9 +41,14 @@ export function renderTemplate(
   let result = template;
 
   // Build field value map for easy lookup
+  // If markdown is enabled, parse field values
   const fieldMap = new Map<string, string>();
   context.fields.forEach((field, index) => {
-    const value = context.fieldValues[index] ?? "";
+    let value = context.fieldValues[index] ?? "";
+    // Apply markdown parsing to field values if enabled
+    if (context.markdownEnabled && value) {
+      value = parseMarkdownWithCloze(value);
+    }
     fieldMap.set(field.name, value);
   });
 
@@ -298,6 +306,7 @@ export function validateTemplate(template: string): string[] {
  * @param fields Field definitions
  * @param fieldValues Field values
  * @param clozeOrdinal For cloze cards, which ordinal is active
+ * @param markdownEnabled Whether to render markdown in field values
  * @returns Object with front and back rendered HTML
  */
 export function renderCard(
@@ -305,13 +314,15 @@ export function renderCard(
   afmt: string,
   fields: FieldDefinition[],
   fieldValues: string[],
-  clozeOrdinal?: number
+  clozeOrdinal?: number,
+  markdownEnabled?: boolean
 ): { front: string; back: string } {
   // Render front side
   const front = renderTemplate(qfmt, {
     fields,
     fieldValues,
     clozeOrdinal: undefined, // Question side hides all clozes
+    markdownEnabled,
   });
 
   // Render back side with front side available for {{FrontSide}}
@@ -320,6 +331,7 @@ export function renderCard(
     fieldValues,
     frontSide: front,
     clozeOrdinal, // Answer side reveals the active cloze
+    markdownEnabled,
   });
 
   return { front, back };
@@ -332,18 +344,184 @@ export function renderCard(
  * @param content The rendered HTML content
  * @param css The note type CSS
  * @param isDarkMode Whether dark mode is enabled
+ * @param markdownEnabled Whether markdown styles should be included
  * @returns Styled HTML with CSS applied
  */
 export function applyCardStyling(
   content: string,
   css: string,
-  isDarkMode: boolean = false
+  isDarkMode: boolean = false,
+  markdownEnabled: boolean = false
 ): string {
   const modeClass = isDarkMode ? "nightMode" : "";
+  const markdownClass = markdownEnabled ? "markdown-content" : "";
+
+  // Include markdown styles if markdown is enabled
+  const markdownStyles = markdownEnabled ? MARKDOWN_CSS : "";
+
   return `
-    <style>${css}</style>
-    <div class="card ${modeClass}">
+    <style>${css}${markdownStyles}</style>
+    <div class="card ${modeClass} ${markdownClass}">
       ${content}
     </div>
   `;
 }
+
+/**
+ * Check if markdown is enabled based on CSS content
+ * Markdown is enabled if the CSS contains the marker comment
+ *
+ * @param css The note type CSS string
+ * @returns True if markdown is enabled
+ */
+export function isMarkdownEnabled(css: string): boolean {
+  return css.includes("/* markdown-enabled */");
+}
+
+/**
+ * CSS styles for markdown content rendering
+ */
+const MARKDOWN_CSS = `
+/* Markdown rendering styles */
+.markdown-content h1,
+.markdown-content h2,
+.markdown-content h3,
+.markdown-content h4,
+.markdown-content h5,
+.markdown-content h6 {
+  margin-top: 0.5em;
+  margin-bottom: 0.25em;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.markdown-content h1 { font-size: 1.75em; }
+.markdown-content h2 { font-size: 1.5em; }
+.markdown-content h3 { font-size: 1.25em; }
+.markdown-content h4 { font-size: 1.1em; }
+.markdown-content h5 { font-size: 1em; }
+.markdown-content h6 { font-size: 0.9em; }
+
+.markdown-content p {
+  margin-top: 0;
+  margin-bottom: 0.75em;
+}
+
+.markdown-content p:last-child {
+  margin-bottom: 0;
+}
+
+.markdown-content ul,
+.markdown-content ol {
+  padding-left: 1.5em;
+  margin-bottom: 0.75em;
+  text-align: left;
+}
+
+.markdown-content li {
+  margin-bottom: 0.25em;
+}
+
+.markdown-content blockquote {
+  padding: 0.5em 1em;
+  margin: 0.75em 0;
+  border-left: 4px solid #6366f1;
+  background: rgba(99, 102, 241, 0.1);
+}
+
+.markdown-content code {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.9em;
+  padding: 0.15em 0.35em;
+  background: rgba(0, 0, 0, 0.06);
+  border-radius: 3px;
+}
+
+.markdown-content pre {
+  padding: 0.75em;
+  overflow-x: auto;
+  background: rgba(0, 0, 0, 0.06);
+  border-radius: 6px;
+  margin-bottom: 0.75em;
+  text-align: left;
+}
+
+.markdown-content pre code {
+  padding: 0;
+  background: transparent;
+}
+
+.markdown-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 0.75em;
+}
+
+.markdown-content th,
+.markdown-content td {
+  padding: 0.5em;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  text-align: left;
+}
+
+.markdown-content th {
+  background: rgba(0, 0, 0, 0.04);
+  font-weight: 600;
+}
+
+.markdown-content hr {
+  border: none;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  margin: 1em 0;
+}
+
+.markdown-content a {
+  color: #6366f1;
+  text-decoration: underline;
+}
+
+.markdown-content a:hover {
+  text-decoration: none;
+}
+
+.markdown-content img {
+  max-width: 100%;
+  height: auto;
+}
+
+.markdown-content strong {
+  font-weight: 600;
+}
+
+.markdown-content em {
+  font-style: italic;
+}
+
+/* Dark mode adjustments for markdown */
+.nightMode .markdown-content blockquote {
+  background: rgba(129, 140, 248, 0.15);
+  border-left-color: #818cf8;
+}
+
+.nightMode .markdown-content code,
+.nightMode .markdown-content pre {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.nightMode .markdown-content th {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.nightMode .markdown-content th,
+.nightMode .markdown-content td {
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.nightMode .markdown-content hr {
+  border-top-color: rgba(255, 255, 255, 0.15);
+}
+
+.nightMode .markdown-content a {
+  color: #818cf8;
+}
+`;
