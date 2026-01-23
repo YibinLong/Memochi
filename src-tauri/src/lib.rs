@@ -5,6 +5,7 @@ pub mod apkg;
 pub mod commands;
 pub mod csv_import;
 pub mod db;
+pub mod performance;
 pub mod scheduler;
 pub mod template;
 
@@ -12,12 +13,32 @@ pub mod template;
 pub use db::models::*;
 
 use db::{connection::create_connection, defaults::create_default_note_types, migrations::run_migrations};
+use std::time::Instant;
 
 /// Initialize the database (run migrations and create defaults)
 fn initialize_database() -> Result<(), String> {
+    let start = Instant::now();
+
+    let conn_start = Instant::now();
     let conn = create_connection().map_err(|e| e.to_string())?;
+    let conn_duration = conn_start.elapsed();
+
+    let migration_start = Instant::now();
     run_migrations(&conn).map_err(|e| e.to_string())?;
+    let migration_duration = migration_start.elapsed();
+
+    let defaults_start = Instant::now();
     create_default_note_types(&conn).map_err(|e| e.to_string())?;
+    let defaults_duration = defaults_start.elapsed();
+
+    let total_duration = start.elapsed();
+
+    // Log startup timing for performance monitoring
+    eprintln!(
+        "[STARTUP] Database initialized in {:?} (conn: {:?}, migrations: {:?}, defaults: {:?})",
+        total_duration, conn_duration, migration_duration, defaults_duration
+    );
+
     Ok(())
 }
 
@@ -44,6 +65,7 @@ pub fn run() {
             commands::deck::get_deck_stats,
             commands::deck::get_deck_stats_recursive,
             commands::deck::get_child_decks,
+            commands::deck::get_all_deck_stats,
 
             // Card commands
             commands::card::get_cards,
@@ -129,6 +151,14 @@ pub fn run() {
             commands::bulk::bulk_unsuspend_cards,
             commands::bulk::bulk_delete_notes,
             commands::bulk::bulk_reset_cards,
+
+            // Performance monitoring commands
+            commands::performance::enable_performance_logging,
+            commands::performance::disable_performance_logging,
+            commands::performance::is_performance_logging_enabled,
+            commands::performance::profile_app_status,
+            commands::performance::profile_card_load,
+            commands::performance::profile_fts_search,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

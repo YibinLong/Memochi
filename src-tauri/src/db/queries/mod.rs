@@ -827,3 +827,159 @@ pub fn get_deck_stats(conn: &Connection, deck_id: i64) -> DbResult<DeckStats> {
         due_cards: due,
     })
 }
+
+// ============================================================================
+// Optimized batch queries for performance
+// ============================================================================
+
+/// Get due cards with their content in a single optimized query
+/// This avoids the N+1 query problem by fetching all needed data in one go
+pub fn get_due_cards_with_content(
+    conn: &Connection,
+    deck_id: i64,
+    limit: i32,
+) -> DbResult<Vec<CardWithContent>> {
+    let now = Utc::now();
+
+    // Single query that joins cards, notes, note_types, and decks
+    let mut stmt = conn.prepare(
+        "SELECT
+            c.id, c.note_id, c.deck_id, c.template_index, c.due, c.interval,
+            c.ease_factor, c.review_count, c.lapses, c.state, c.created_at, c.modified_at,
+            n.fields, n.tags, n.note_type_id,
+            nt.name as note_type_name, nt.fields as field_defs, nt.templates,
+            d.name as deck_name
+         FROM cards c
+         JOIN notes n ON c.note_id = n.id
+         JOIN note_types nt ON n.note_type_id = nt.id
+         JOIN decks d ON c.deck_id = d.id
+         WHERE c.deck_id = ? AND (c.due IS NULL OR c.due <= ?) AND c.state != 'suspended'
+         ORDER BY
+           CASE c.state WHEN 'new' THEN 0 WHEN 'learning' THEN 1 ELSE 2 END,
+           c.due
+         LIMIT ?",
+    )?;
+
+    let cards = stmt
+        .query_map(params![deck_id, now, limit], |row| {
+            // Parse card
+            let card = Card {
+                id: row.get(0)?,
+                note_id: row.get(1)?,
+                deck_id: row.get(2)?,
+                template_index: row.get(3)?,
+                due: row.get(4)?,
+                interval: row.get(5)?,
+                ease_factor: row.get(6)?,
+                review_count: row.get(7)?,
+                lapses: row.get(8)?,
+                state: CardState::from_str(&row.get::<_, String>(9)?),
+                created_at: row.get(10)?,
+                modified_at: row.get(11)?,
+            };
+
+            // Parse note fields
+            let fields_json: String = row.get(12)?;
+            let field_values: Vec<String> = serde_json::from_str(&fields_json).unwrap_or_default();
+
+            // Parse note type info for template rendering
+            let note_type_name: String = row.get(15)?;
+            let field_defs_json: String = row.get(16)?;
+            let templates_json: String = row.get(17)?;
+            let deck_name: String = row.get(18)?;
+
+            let field_defs: Vec<FieldDefinition> =
+                serde_json::from_str(&field_defs_json).unwrap_or_default();
+            let templates: Vec<CardTemplate> =
+                serde_json::from_str(&templates_json).unwrap_or_default();
+
+            // Get the template for this card
+            let template = templates
+                .get(card.template_index as usize)
+                .cloned()
+                .unwrap_or_else(|| CardTemplate {
+                    name: "Unknown".to_string(),
+                    qfmt: "{{Front}}".to_string(),
+                    afmt: "{{Back}}".to_string(),
+                    ord: 0,
+                });
+
+            // Render front and back
+            let front = render_template(&template.qfmt, &field_defs, &field_values);
+            let back = render_template(&template.afmt, &field_defs, &field_values)
+                .replace("{{FrontSide}}", &front);
+
+            Ok(CardWithContent {
+                card,
+                front,
+                back,
+                note_type_name,
+                deck_name,
+            })
+        })?
+        .collect::<Result<Vec<_>, _>>()?;
+
+    Ok(cards)
+}
+
+/// Get deck stats in a single optimized query instead of multiple queries
+pub fn get_deck_stats_optimized(conn: &Connection, deck_id: i64) -> DbResult<DeckStats> {
+    let now = Utc::now();
+
+    // Single query with conditional counts
+    let mut stmt = conn.prepare(
+        "SELECT
+            COUNT(*) as total,
+            SUM(CASE WHEN state = 'new' THEN 1 ELSE 0 END) as new_count,
+            SUM(CASE WHEN state = 'learning' THEN 1 ELSE 0 END) as learning_count,
+            SUM(CASE WHEN state = 'review' THEN 1 ELSE 0 END) as review_count,
+            SUM(CASE WHEN (due IS NULL OR due <= ?) AND state != 'suspended' THEN 1 ELSE 0 END) as due_count
+         FROM cards
+         WHERE deck_id = ?",
+    )?;
+
+    let stats = stmt.query_row(params![now, deck_id], |row| {
+        Ok(DeckStats {
+            deck_id,
+            total_cards: row.get(0)?,
+            new_cards: row.get(1)?,
+            learning_cards: row.get(2)?,
+            review_cards: row.get(3)?,
+            due_cards: row.get(4)?,
+        })
+    })?;
+
+    Ok(stats)
+}
+
+/// Get stats for all decks in a single query (batch operation)
+pub fn get_all_deck_stats(conn: &Connection) -> DbResult<Vec<DeckStats>> {
+    let now = Utc::now();
+
+    let mut stmt = conn.prepare(
+        "SELECT
+            deck_id,
+            COUNT(*) as total,
+            SUM(CASE WHEN state = 'new' THEN 1 ELSE 0 END) as new_count,
+            SUM(CASE WHEN state = 'learning' THEN 1 ELSE 0 END) as learning_count,
+            SUM(CASE WHEN state = 'review' THEN 1 ELSE 0 END) as review_count,
+            SUM(CASE WHEN (due IS NULL OR due <= ?) AND state != 'suspended' THEN 1 ELSE 0 END) as due_count
+         FROM cards
+         GROUP BY deck_id",
+    )?;
+
+    let stats = stmt
+        .query_map([now], |row| {
+            Ok(DeckStats {
+                deck_id: row.get(0)?,
+                total_cards: row.get(1)?,
+                new_cards: row.get(2)?,
+                learning_cards: row.get(3)?,
+                review_cards: row.get(4)?,
+                due_cards: row.get(5)?,
+            })
+        })?
+        .collect::<Result<Vec<_>, _>>()?;
+
+    Ok(stats)
+}

@@ -106,11 +106,11 @@ pub fn bulk_move_cards(request: BulkMoveCardsRequest) -> Result<i32, String> {
         .map_err(|e| e.to_string())
 }
 
-/// Get statistics for a specific deck
+/// Get statistics for a specific deck (uses optimized single query)
 #[tauri::command]
 pub fn get_deck_stats(deck_id: i64) -> Result<DeckStats, String> {
     let conn = create_connection().map_err(|e| e.to_string())?;
-    queries::get_deck_stats(&conn, deck_id).map_err(|e| e.to_string())
+    queries::get_deck_stats_optimized(&conn, deck_id).map_err(|e| e.to_string())
 }
 
 /// Get statistics for a deck including all its children
@@ -125,4 +125,11 @@ pub fn get_deck_stats_recursive(deck_name: String) -> Result<DeckStats, String> 
 pub fn get_child_decks(parent_name: String) -> Result<Vec<String>, String> {
     let conn = create_connection().map_err(|e| e.to_string())?;
     queries::deck::get_child_decks(&conn, &parent_name).map_err(|e| e.to_string())
+}
+
+/// Get statistics for all decks in a single batch query (optimized)
+#[tauri::command]
+pub fn get_all_deck_stats() -> Result<Vec<DeckStats>, String> {
+    let conn = create_connection().map_err(|e| e.to_string())?;
+    queries::get_all_deck_stats(&conn).map_err(|e| e.to_string())
 }

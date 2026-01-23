@@ -38,26 +38,25 @@ pub fn get_due_cards(deck_id: i64, limit: Option<i32>) -> Result<DueCardsRespons
     let conn = create_connection().map_err(|e| e.to_string())?;
     let limit = limit.unwrap_or(100);
 
-    let cards = queries::get_due_cards(&conn, deck_id, limit).map_err(|e| e.to_string())?;
+    // Use optimized batch query to avoid N+1 problem
+    let cards = queries::get_due_cards_with_content(&conn, deck_id, limit)
+        .map_err(|e| e.to_string())?;
 
-    let mut response_cards = Vec::new();
-    for card in cards {
-        // Get card with rendered content
-        if let Some(card_with_content) = queries::get_card_with_content(&conn, card.id)
-            .map_err(|e| e.to_string())?
-        {
+    let response_cards: Vec<ReviewWithContentResponse> = cards
+        .into_iter()
+        .map(|card_with_content| {
             let intervals = preview_intervals(
                 card_with_content.card.state,
                 card_with_content.card.interval,
                 card_with_content.card.ease_factor,
                 card_with_content.card.review_count,
             );
-            response_cards.push(ReviewWithContentResponse {
+            ReviewWithContentResponse {
                 card: card_with_content,
                 intervals,
-            });
-        }
-    }
+            }
+        })
+        .collect();
 
     let total_due = response_cards.len() as i32;
 

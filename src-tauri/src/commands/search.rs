@@ -40,7 +40,9 @@ pub fn search_cards(request: SearchRequest) -> Result<SearchResponse, String> {
     let conn = create_connection().map_err(|e| e.to_string())?;
     let limit = request.limit.unwrap_or(100);
 
-    let results = search::simple_search(&conn, &request.query, limit)
+    // Use optimized batch search to avoid N+1 queries
+    let query = SearchQuery::parse(&request.query);
+    let results = search::search_cards_optimized(&conn, &query, limit)
         .map_err(|e| e.to_string())?;
 
     let total = results.len() as i32;
@@ -80,7 +82,8 @@ pub fn advanced_search(request: AdvancedSearchRequest) -> Result<SearchResponse,
         limit: Some(limit),
     };
 
-    let results = search::search_cards(&conn, &query, limit)
+    // Use optimized batch search to avoid N+1 queries
+    let results = search::search_cards_optimized(&conn, &query, limit)
         .map_err(|e| e.to_string())?;
 
     let total = results.len() as i32;

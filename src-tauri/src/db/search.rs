@@ -4,7 +4,7 @@ use rusqlite::{params, Connection};
 use serde::{Deserialize, Serialize};
 
 use super::connection::DbResult;
-use super::models::{CardState, CardWithContent, Highlight, SearchResult};
+use super::models::{Card, CardState, CardTemplate, CardWithContent, FieldDefinition, Highlight, SearchResult};
 use super::queries::get_card_with_content;
 
 /// A search query with filters
@@ -329,6 +329,146 @@ pub fn get_cards_by_tag(conn: &Connection, tag: &str, limit: i32) -> DbResult<Ve
     }
 
     Ok(results)
+}
+
+// ============================================================================
+// Optimized batch search functions
+// ============================================================================
+
+/// Optimized search that fetches all card content in a single query
+/// This avoids the N+1 problem in the original search functions
+pub fn search_cards_optimized(
+    conn: &Connection,
+    query: &SearchQuery,
+    limit: i32,
+) -> DbResult<Vec<CardWithContent>> {
+    // Build the optimized query with all joins
+    let mut sql = String::from(
+        r#"SELECT DISTINCT
+            c.id, c.note_id, c.deck_id, c.template_index, c.due, c.interval,
+            c.ease_factor, c.review_count, c.lapses, c.state, c.created_at, c.modified_at,
+            n.fields, n.tags, n.note_type_id,
+            nt.name as note_type_name, nt.fields as field_defs, nt.templates,
+            d.name as deck_name
+        FROM cards c
+        JOIN notes n ON n.id = c.note_id
+        JOIN note_types nt ON nt.id = n.note_type_id
+        JOIN decks d ON d.id = c.deck_id
+        "#,
+    );
+
+    let mut where_clauses = vec!["1=1".to_string()];
+    let mut params_vec: Vec<Box<dyn rusqlite::ToSql>> = Vec::new();
+
+    // Add FTS matching if there's text
+    if let Some(text) = &query.text {
+        let escaped = escape_fts5_query(text);
+        sql.push_str(" JOIN cards_fts ON cards_fts.card_id = c.id AND cards_fts MATCH ?");
+        params_vec.push(Box::new(escaped));
+    }
+
+    sql.push_str(" WHERE ");
+
+    // Add filter clauses
+    if let Some(deck) = &query.deck {
+        where_clauses.push("d.name = ?".to_string());
+        params_vec.push(Box::new(deck.clone()));
+    }
+
+    for tag in &query.tags {
+        where_clauses.push("n.tags LIKE ?".to_string());
+        params_vec.push(Box::new(format!("%\"{}\"%%", tag)));
+    }
+
+    if let Some(state) = &query.state {
+        where_clauses.push("c.state = ?".to_string());
+        params_vec.push(Box::new(state.as_str().to_string()));
+    }
+
+    if let Some(note_type) = &query.note_type {
+        where_clauses.push("nt.name = ?".to_string());
+        params_vec.push(Box::new(note_type.clone()));
+    }
+
+    sql.push_str(&where_clauses.join(" AND "));
+    sql.push_str(" ORDER BY c.id LIMIT ?");
+    params_vec.push(Box::new(limit));
+
+    let mut stmt = conn.prepare(&sql)?;
+    let params_refs: Vec<&dyn rusqlite::ToSql> = params_vec.iter().map(|p| p.as_ref()).collect();
+
+    let cards = stmt
+        .query_map(params_refs.as_slice(), |row| {
+            // Parse card
+            let card = Card {
+                id: row.get(0)?,
+                note_id: row.get(1)?,
+                deck_id: row.get(2)?,
+                template_index: row.get(3)?,
+                due: row.get(4)?,
+                interval: row.get(5)?,
+                ease_factor: row.get(6)?,
+                review_count: row.get(7)?,
+                lapses: row.get(8)?,
+                state: CardState::from_str(&row.get::<_, String>(9)?),
+                created_at: row.get(10)?,
+                modified_at: row.get(11)?,
+            };
+
+            // Parse note fields
+            let fields_json: String = row.get(12)?;
+            let field_values: Vec<String> = serde_json::from_str(&fields_json).unwrap_or_default();
+
+            // Parse note type info
+            let note_type_name: String = row.get(15)?;
+            let field_defs_json: String = row.get(16)?;
+            let templates_json: String = row.get(17)?;
+            let deck_name: String = row.get(18)?;
+
+            let field_defs: Vec<FieldDefinition> =
+                serde_json::from_str(&field_defs_json).unwrap_or_default();
+            let templates: Vec<CardTemplate> =
+                serde_json::from_str(&templates_json).unwrap_or_default();
+
+            // Get the template for this card
+            let template = templates
+                .get(card.template_index as usize)
+                .cloned()
+                .unwrap_or_else(|| CardTemplate {
+                    name: "Unknown".to_string(),
+                    qfmt: "{{Front}}".to_string(),
+                    afmt: "{{Back}}".to_string(),
+                    ord: 0,
+                });
+
+            // Render front and back
+            let front = render_template_inline(&template.qfmt, &field_defs, &field_values);
+            let back = render_template_inline(&template.afmt, &field_defs, &field_values)
+                .replace("{{FrontSide}}", &front);
+
+            Ok(CardWithContent {
+                card,
+                front,
+                back,
+                note_type_name,
+                deck_name,
+            })
+        })?
+        .collect::<Result<Vec<_>, _>>()?;
+
+    Ok(cards)
+}
+
+/// Render a template by substituting field placeholders (inline version for search)
+fn render_template_inline(template: &str, field_defs: &[FieldDefinition], field_values: &[String]) -> String {
+    let mut result = template.to_string();
+
+    for (def, value) in field_defs.iter().zip(field_values.iter()) {
+        let placeholder = format!("{{{{{}}}}}", def.name);
+        result = result.replace(&placeholder, value);
+    }
+
+    result
 }
 
 #[cfg(test)]
