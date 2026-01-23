@@ -381,3 +381,19 @@ export interface BulkTagRequest {
   tagsToAdd?: string[];
   tagsToRemove?: string[];
 }
+
+// ============================================================================
+// Bulk Operations (Story 8.5)
+// ============================================================================
+
+export interface BulkSuspendRequest {
+  cardIds: number[];
+}
+
+export interface BulkDeleteRequest {
+  noteIds: number[];
+}
+
+export interface BulkResetRequest {
+  cardIds: number[];
+}

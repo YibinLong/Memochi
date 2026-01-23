@@ -2,6 +2,7 @@
 // Story 8.1: Browser Layout
 // Story 8.2: Search and Filter
 // Story 8.4: Card Preview (Edit button and Enter key support)
+// Story 8.5: Bulk Operations
 
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -15,6 +16,7 @@ import {
 import { BrowserPreviewPanel } from "../components/BrowserPreviewPanel";
 import { BrowserCardList } from "../components/BrowserCardList";
 import { ActiveFilters } from "../components/ActiveFilters";
+import { BulkActionToolbar } from "../components/BulkActionToolbar";
 import { CardEditor } from "../components/CardEditor";
 import { Button } from "../components/Button";
 import type { CardWithContent, Deck, Note } from "../types";
@@ -67,6 +69,11 @@ export function Browser() {
     if (selectedCardIds.size !== 1) return null;
     const selectedId = Array.from(selectedCardIds)[0];
     return cards.find((c) => c.card.id === selectedId) || null;
+  }, [cards, selectedCardIds]);
+
+  // Get all selected cards for bulk operations - Story 8.5
+  const selectedCards = useMemo(() => {
+    return cards.filter((c) => selectedCardIds.has(c.card.id));
   }, [cards, selectedCardIds]);
 
   // Card action handlers - Task 8.4.4: Open card editor
@@ -367,6 +374,14 @@ export function Browser() {
           </div>
         </div>
       </header>
+
+      {/* Bulk action toolbar - Story 8.5 */}
+      {selectedCards.length > 0 && (
+        <BulkActionToolbar
+          selectedCards={selectedCards}
+          onActionComplete={handleEditorSaveSuccess}
+        />
+      )}
 
       {/* Active filters bar - Task 8.2.7 */}
       <ActiveFilters />
