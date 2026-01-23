@@ -483,16 +483,16 @@
 
 | Status | Task | Priority | Dependencies |
 |--------|------|----------|--------------|
-| [ ] | **Task 9.1.1:** Create statistics calculation module in Rust | P0 | 2.3.5 |
-| [ ] | **Task 9.1.2:** Calculate daily review counts from review_log | P0 | 9.1.1 |
-| [ ] | **Task 9.1.3:** Calculate time spent per day from review_log | P0 | 9.1.1 |
-| [ ] | **Task 9.1.4:** Calculate card state distribution (new/learning/young/mature) | P0 | 9.1.1, 2.3.2 |
-| [ ] | **Task 9.1.5:** Calculate review forecast for next 30 days | P0 | 9.1.1, 2.3.2 |
-| [ ] | **Task 9.1.6:** Calculate retention rate (% of cards not lapsed) | P0 | 9.1.1 |
-| [ ] | **Task 9.1.7:** Calculate answer accuracy breakdown by rating | P0 | 9.1.1 |
-| [ ] | **Task 9.1.8:** Calculate study streak (consecutive days with reviews) | P1 | 9.1.2 |
-| [ ] | **Task 9.1.9:** Create Tauri commands for statistics queries | P0 | 9.1.1-9.1.8 |
-| [ ] | **Task 9.1.10:** Write unit tests for statistics calculations | P0 | 9.1.1-9.1.8 |
+| [x] | **Task 9.1.1:** Create statistics calculation module in Rust | P0 | 2.3.5 |
+| [x] | **Task 9.1.2:** Calculate daily review counts from review_log | P0 | 9.1.1 |
+| [x] | **Task 9.1.3:** Calculate time spent per day from review_log | P0 | 9.1.1 |
+| [x] | **Task 9.1.4:** Calculate card state distribution (new/learning/young/mature) | P0 | 9.1.1, 2.3.2 |
+| [x] | **Task 9.1.5:** Calculate review forecast for next 30 days | P0 | 9.1.1, 2.3.2 |
+| [x] | **Task 9.1.6:** Calculate retention rate (% of cards not lapsed) | P0 | 9.1.1 |
+| [x] | **Task 9.1.7:** Calculate answer accuracy breakdown by rating | P0 | 9.1.1 |
+| [x] | **Task 9.1.8:** Calculate study streak (consecutive days with reviews) | P1 | 9.1.2 |
+| [x] | **Task 9.1.9:** Create Tauri commands for statistics queries | P0 | 9.1.1-9.1.8 |
+| [x] | **Task 9.1.10:** Write unit tests for statistics calculations | P0 | 9.1.1-9.1.8 |
 
 **Acceptance:** Statistics calculate correctly from review history.
 
