@@ -296,3 +296,44 @@ export interface StoreMediaFromPathRequest {
   path: string;
   filename?: string;
 }
+
+// ============================================================================
+// Import/Export
+// ============================================================================
+
+export interface ImportResult {
+  noteTypesImported: number;
+  decksImported: number;
+  notesImported: number;
+  cardsImported: number;
+  mediaImported: number;
+  reviewsImported: number;
+  errors: string[];
+  warnings: string[];
+}
+
+export interface ExportResult {
+  noteTypesExported: number;
+  decksExported: number;
+  notesExported: number;
+  cardsExported: number;
+  mediaExported: number;
+  reviewsExported: number;
+  fileSizeBytes: number;
+  errors: string[];
+  warnings: string[];
+}
+
+export interface ExportRequest {
+  path: string;
+  deckIds?: number[];
+  includeScheduling?: boolean;
+  includeReviews?: boolean;
+  includeMedia?: boolean;
+}
+
+export interface BackupResult {
+  path: string;
+  sizeBytes: number;
+  timestamp: string;
+}
