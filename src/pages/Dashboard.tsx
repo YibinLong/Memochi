@@ -156,28 +156,52 @@ export function Dashboard() {
           <h1 className="text-display-md text-[var(--text-primary)]">
             Memochi
           </h1>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => setDialog({ isOpen: true, mode: "create", deck: null })}
-            leftIcon={
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 4v16m8-8H4"
-                />
-              </svg>
-            }
-          >
-            New Deck
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => navigate("/browser")}
+              leftIcon={
+                <svg
+                  className="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M4 6h16M4 10h16M4 14h16M4 18h16"
+                  />
+                </svg>
+              }
+            >
+              Browse
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setDialog({ isOpen: true, mode: "create", deck: null })}
+              leftIcon={
+                <svg
+                  className="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 4v16m8-8H4"
+                  />
+                </svg>
+              }
+            >
+              New Deck
+            </Button>
+          </div>
         </div>
       </header>
 

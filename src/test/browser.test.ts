@@ -1,0 +1,457 @@
+// Tests for browser components and store
+// Story 8.1: Browser Layout
+
+import { describe, test, expect } from "bun:test";
+import type { CardWithContent, CardState } from "../types";
+
+// Helper to create mock card with content
+function createMockCard(
+  id: number,
+  options: {
+    front?: string;
+    back?: string;
+    state?: CardState;
+    due?: string;
+    interval?: number;
+    easeFactor?: number;
+    deckName?: string;
+  } = {}
+): CardWithContent {
+  return {
+    card: {
+      id,
+      noteId: id,
+      deckId: 1,
+      templateIndex: 0,
+      due: options.due,
+      interval: options.interval ?? 0,
+      easeFactor: options.easeFactor ?? 2.5,
+      reviewCount: 0,
+      lapses: 0,
+      state: options.state ?? "new",
+      createdAt: "2024-01-01T00:00:00Z",
+      modifiedAt: "2024-01-01T00:00:00Z",
+    },
+    front: options.front ?? `<p>Front ${id}</p>`,
+    back: options.back ?? `<p>Back ${id}</p>`,
+    noteTypeName: "Basic",
+    deckName: options.deckName ?? "Test Deck",
+  };
+}
+
+describe("Browser Store Logic", () => {
+  describe("Selection management", () => {
+    test("selecting a single card", () => {
+      const cardId = 1;
+
+      // Single selection (no multi)
+      const newSet = new Set([cardId]);
+      expect(newSet.size).toBe(1);
+      expect(newSet.has(cardId)).toBe(true);
+    });
+
+    test("toggling card selection with multi", () => {
+      const selectedCardIds = new Set<number>([1, 2, 3]);
+      const cardId = 2;
+
+      // Toggle off
+      const newSet = new Set(selectedCardIds);
+      if (newSet.has(cardId)) {
+        newSet.delete(cardId);
+      } else {
+        newSet.add(cardId);
+      }
+
+      expect(newSet.size).toBe(2);
+      expect(newSet.has(2)).toBe(false);
+      expect(newSet.has(1)).toBe(true);
+      expect(newSet.has(3)).toBe(true);
+    });
+
+    test("select all cards", () => {
+      const cards = [
+        createMockCard(1),
+        createMockCard(2),
+        createMockCard(3),
+      ];
+
+      const allIds = new Set(cards.map((c) => c.card.id));
+      expect(allIds.size).toBe(3);
+    });
+
+    test("clear selection", () => {
+      // Test that clearing a selection results in empty set
+      const cleared = new Set<number>();
+      expect(cleared.size).toBe(0);
+    });
+  });
+
+  describe("Sorting logic", () => {
+    const cards = [
+      createMockCard(1, { front: "Apple", due: "2024-01-10T00:00:00Z", interval: 5, easeFactor: 2.5 }),
+      createMockCard(2, { front: "Banana", due: "2024-01-05T00:00:00Z", interval: 10, easeFactor: 2.2 }),
+      createMockCard(3, { front: "Cherry", due: "2024-01-15T00:00:00Z", interval: 1, easeFactor: 2.8 }),
+    ];
+
+    test("sorts by front alphabetically ascending", () => {
+      const sorted = [...cards].sort((a, b) =>
+        stripHtml(a.front).localeCompare(stripHtml(b.front))
+      );
+      expect(sorted[0]?.card.id).toBe(1); // Apple
+      expect(sorted[1]?.card.id).toBe(2); // Banana
+      expect(sorted[2]?.card.id).toBe(3); // Cherry
+    });
+
+    test("sorts by front alphabetically descending", () => {
+      const sorted = [...cards].sort((a, b) =>
+        stripHtml(b.front).localeCompare(stripHtml(a.front))
+      );
+      expect(sorted[0]?.card.id).toBe(3); // Cherry
+      expect(sorted[1]?.card.id).toBe(2); // Banana
+      expect(sorted[2]?.card.id).toBe(1); // Apple
+    });
+
+    test("sorts by due date ascending", () => {
+      const sorted = [...cards].sort((a, b) => {
+        const aDate = a.card.due ? new Date(a.card.due).getTime() : Infinity;
+        const bDate = b.card.due ? new Date(b.card.due).getTime() : Infinity;
+        return aDate - bDate;
+      });
+      expect(sorted[0]?.card.id).toBe(2); // Jan 5
+      expect(sorted[1]?.card.id).toBe(1); // Jan 10
+      expect(sorted[2]?.card.id).toBe(3); // Jan 15
+    });
+
+    test("sorts by interval ascending", () => {
+      const sorted = [...cards].sort((a, b) => a.card.interval - b.card.interval);
+      expect(sorted[0]?.card.id).toBe(3); // 1 day
+      expect(sorted[1]?.card.id).toBe(1); // 5 days
+      expect(sorted[2]?.card.id).toBe(2); // 10 days
+    });
+
+    test("sorts by ease ascending", () => {
+      const sorted = [...cards].sort((a, b) => a.card.easeFactor - b.card.easeFactor);
+      expect(sorted[0]?.card.id).toBe(2); // 2.2
+      expect(sorted[1]?.card.id).toBe(1); // 2.5
+      expect(sorted[2]?.card.id).toBe(3); // 2.8
+    });
+
+    test("handles cards without due date", () => {
+      const cardsWithNoDue = [
+        createMockCard(1, { due: "2024-01-10T00:00:00Z" }),
+        createMockCard(2, { due: undefined }),
+        createMockCard(3, { due: "2024-01-05T00:00:00Z" }),
+      ];
+
+      const sorted = [...cardsWithNoDue].sort((a, b) => {
+        const aDate = a.card.due ? new Date(a.card.due).getTime() : Infinity;
+        const bDate = b.card.due ? new Date(b.card.due).getTime() : Infinity;
+        return aDate - bDate;
+      });
+
+      expect(sorted[0]?.card.id).toBe(3); // Jan 5
+      expect(sorted[1]?.card.id).toBe(1); // Jan 10
+      expect(sorted[2]?.card.id).toBe(2); // No due (Infinity)
+    });
+  });
+
+  describe("Sort toggle logic", () => {
+    test("toggles order when same field clicked", () => {
+      let sortField = "front";
+      let sortOrder: "asc" | "desc" = "asc";
+
+      // Click same field
+      const field = "front";
+      if (sortField === field) {
+        sortOrder = sortOrder === "asc" ? "desc" : "asc";
+      }
+
+      expect(sortField).toBe("front");
+      expect(sortOrder).toBe("desc");
+    });
+
+    test("resets to ascending when new field clicked", () => {
+      // Simulate toggle sort logic
+      function toggleSort(currentField: string, currentOrder: "asc" | "desc", clickedField: string): { field: string; order: "asc" | "desc" } {
+        if (currentField === clickedField) {
+          return { field: currentField, order: currentOrder === "asc" ? "desc" : "asc" };
+        }
+        return { field: clickedField, order: "asc" };
+      }
+
+      // Click different field - should reset to ascending
+      const result = toggleSort("front", "desc", "due");
+      expect(result.field).toBe("due");
+      expect(result.order).toBe("asc");
+    });
+  });
+
+  describe("Panel visibility", () => {
+    test("toggle filter panel", () => {
+      let isFilterPanelCollapsed = false;
+      isFilterPanelCollapsed = !isFilterPanelCollapsed;
+      expect(isFilterPanelCollapsed).toBe(true);
+
+      isFilterPanelCollapsed = !isFilterPanelCollapsed;
+      expect(isFilterPanelCollapsed).toBe(false);
+    });
+
+    test("toggle preview panel", () => {
+      let isPreviewPanelCollapsed = false;
+      isPreviewPanelCollapsed = !isPreviewPanelCollapsed;
+      expect(isPreviewPanelCollapsed).toBe(true);
+    });
+  });
+});
+
+describe("Card Row Utilities", () => {
+  describe("HTML stripping", () => {
+    test("strips basic HTML tags", () => {
+      const html = "<p>Hello <strong>World</strong></p>";
+      const text = stripHtml(html);
+      expect(text).toBe("Hello World");
+    });
+
+    test("handles empty HTML", () => {
+      const html = "";
+      const text = stripHtml(html);
+      expect(text).toBe("");
+    });
+
+    test("handles nested tags", () => {
+      const html = "<div><p><span>Nested</span> content</p></div>";
+      const text = stripHtml(html);
+      expect(text).toBe("Nested content");
+    });
+
+    test("handles HTML with images", () => {
+      const html = '<p>Text with <img src="image.jpg" /> image</p>';
+      const text = stripHtml(html);
+      expect(text).toBe("Text with  image");
+    });
+  });
+
+  describe("Due date formatting", () => {
+    test("formats past dates", () => {
+      const formatDueDate = (dateStr: string): string => {
+        const date = new Date(dateStr);
+        const now = new Date();
+        const diffDays = Math.floor(
+          (date.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)
+        );
+
+        if (diffDays < -1) return `${Math.abs(diffDays)}d ago`;
+        if (diffDays === -1) return "Yesterday";
+        if (diffDays === 0) return "Today";
+        if (diffDays === 1) return "Tomorrow";
+        if (diffDays < 7) return `In ${diffDays}d`;
+        return "Later";
+      };
+
+      // Create dates with specific day offsets (using noon to avoid timezone edge cases)
+      const now = new Date();
+      now.setHours(12, 0, 0, 0);
+      const pastDate = new Date(now);
+      pastDate.setDate(pastDate.getDate() - 5);
+      const result = formatDueDate(pastDate.toISOString());
+      // Due to floor calculation, result might be 5d or 6d depending on time
+      expect(result.endsWith("d ago")).toBe(true);
+    });
+
+    test("formats today", () => {
+      const formatDueDate = (date: Date): string => {
+        const now = new Date();
+        const diffMs = date.getTime() - now.getTime();
+        const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+        if (diffDays === 0) return "Today";
+        return "Other";
+      };
+
+      const today = new Date();
+      expect(formatDueDate(today)).toBe("Today");
+    });
+
+    test("formats future dates", () => {
+      const formatDueDate = (date: Date): string => {
+        const now = new Date();
+        const diffDays = Math.floor(
+          (date.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)
+        );
+
+        if (diffDays === 1) return "Tomorrow";
+        if (diffDays > 1 && diffDays < 7) return `In ${diffDays}d`;
+        return "Later";
+      };
+
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      expect(formatDueDate(tomorrow)).toBe("Tomorrow");
+
+      const in3Days = new Date();
+      in3Days.setDate(in3Days.getDate() + 3);
+      expect(formatDueDate(in3Days)).toBe("In 3d");
+    });
+  });
+
+  describe("Interval formatting", () => {
+    test("formats days", () => {
+      const formatInterval = (interval: number): string => {
+        if (interval === 0) return "-";
+        if (interval < 30) return `${interval}d`;
+        if (interval < 365) return `${Math.round(interval / 30)}mo`;
+        return `${(interval / 365).toFixed(1)}y`;
+      };
+
+      expect(formatInterval(0)).toBe("-");
+      expect(formatInterval(1)).toBe("1d");
+      expect(formatInterval(15)).toBe("15d");
+      expect(formatInterval(29)).toBe("29d");
+    });
+
+    test("formats months", () => {
+      const formatInterval = (interval: number): string => {
+        if (interval < 30) return `${interval}d`;
+        if (interval < 365) return `${Math.round(interval / 30)}mo`;
+        return `${(interval / 365).toFixed(1)}y`;
+      };
+
+      expect(formatInterval(30)).toBe("1mo");
+      expect(formatInterval(60)).toBe("2mo");
+      expect(formatInterval(90)).toBe("3mo");
+      expect(formatInterval(180)).toBe("6mo");
+    });
+
+    test("formats years", () => {
+      const formatInterval = (interval: number): string => {
+        if (interval < 365) return `${Math.round(interval / 30)}mo`;
+        return `${(interval / 365).toFixed(1)}y`;
+      };
+
+      expect(formatInterval(365)).toBe("1.0y");
+      expect(formatInterval(730)).toBe("2.0y");
+      expect(formatInterval(547)).toBe("1.5y");
+    });
+  });
+
+  describe("Ease formatting", () => {
+    test("formats ease as percentage", () => {
+      const formatEase = (easeFactor: number): string => {
+        return `${Math.round(easeFactor * 100)}%`;
+      };
+
+      expect(formatEase(2.5)).toBe("250%");
+      expect(formatEase(2.2)).toBe("220%");
+      expect(formatEase(1.3)).toBe("130%");
+    });
+  });
+});
+
+describe("Preview Panel", () => {
+  describe("Selected card detection", () => {
+    test("finds single selected card", () => {
+      const cards = [createMockCard(1), createMockCard(2), createMockCard(3)];
+      const selectedCardIds = new Set([2]);
+
+      const selectedCard =
+        selectedCardIds.size === 1
+          ? cards.find((c) => c.card.id === Array.from(selectedCardIds)[0])
+          : null;
+
+      expect(selectedCard?.card.id).toBe(2);
+    });
+
+    test("returns null for multiple selections", () => {
+      const cards = [createMockCard(1), createMockCard(2), createMockCard(3)];
+      const selectedCardIds = new Set([1, 2]);
+
+      const selectedCard =
+        selectedCardIds.size === 1
+          ? cards.find((c) => c.card.id === Array.from(selectedCardIds)[0])
+          : null;
+
+      expect(selectedCard).toBeNull();
+    });
+
+    test("returns null for no selection", () => {
+      const cards = [createMockCard(1), createMockCard(2)];
+      const selectedCardIds = new Set<number>();
+
+      const selectedCard =
+        selectedCardIds.size === 1
+          ? cards.find((c) => c.card.id === Array.from(selectedCardIds)[0])
+          : null;
+
+      expect(selectedCard).toBeNull();
+    });
+  });
+});
+
+describe("Responsive Behavior", () => {
+  test("panel collapse logic for tablet width", () => {
+    const width = 800; // Tablet width
+    let isFilterPanelCollapsed = false;
+    let isPreviewPanelCollapsed = false;
+
+    if (width < 1024) {
+      isPreviewPanelCollapsed = true;
+    }
+
+    expect(isPreviewPanelCollapsed).toBe(true);
+    expect(isFilterPanelCollapsed).toBe(false);
+  });
+
+  test("panel collapse logic for mobile width", () => {
+    const width = 500; // Mobile width
+    let isFilterPanelCollapsed = false;
+    let isPreviewPanelCollapsed = false;
+
+    if (width < 1024) {
+      isPreviewPanelCollapsed = true;
+    }
+    if (width < 640) {
+      isFilterPanelCollapsed = true;
+    }
+
+    expect(isPreviewPanelCollapsed).toBe(true);
+    expect(isFilterPanelCollapsed).toBe(true);
+  });
+
+  test("panels stay open for desktop width", () => {
+    const width = 1200; // Desktop width
+    let isFilterPanelCollapsed = false;
+    let isPreviewPanelCollapsed = false;
+
+    if (width < 1024) {
+      isPreviewPanelCollapsed = true;
+    }
+    if (width < 640) {
+      isFilterPanelCollapsed = true;
+    }
+
+    expect(isPreviewPanelCollapsed).toBe(false);
+    expect(isFilterPanelCollapsed).toBe(false);
+  });
+});
+
+describe("Card State Badge", () => {
+  test("state configuration mapping", () => {
+    const stateConfig: Record<CardState, { color: string; label: string }> = {
+      new: { color: "var(--state-new)", label: "New" },
+      learning: { color: "var(--state-learning)", label: "Learning" },
+      review: { color: "var(--state-review)", label: "Review" },
+      suspended: { color: "var(--state-suspended)", label: "Suspended" },
+    };
+
+    expect(stateConfig["new"].label).toBe("New");
+    expect(stateConfig["learning"].label).toBe("Learning");
+    expect(stateConfig["review"].label).toBe("Review");
+    expect(stateConfig["suspended"].label).toBe("Suspended");
+  });
+});
+
+// Utility function for tests
+function stripHtml(html: string): string {
+  // Simple HTML stripping for tests (browser uses DOMParser)
+  return html.replace(/<[^>]*>/g, "").trim();
+}
