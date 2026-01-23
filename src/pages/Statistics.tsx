@@ -59,7 +59,7 @@ export function Statistics() {
 
   // Get today's stats from daily reviews
   const getTodayStats = useCallback(() => {
-    if (!stats?.dailyReviews.length) return null;
+    if (!stats?.dailyReviews?.length) return null;
     const today = new Date().toISOString().split("T")[0];
     return stats.dailyReviews.find((d) => d.date === today);
   }, [stats]);
@@ -197,11 +197,11 @@ export function Statistics() {
               <div className="w-full h-2 rounded-full bg-[var(--bg-tertiary)] mb-2">
                 <div
                   className="h-full rounded-full bg-[var(--rating-again)]"
-                  style={{ width: `${stats?.answerAccuracy.againPercent ?? 0}%` }}
+                  style={{ width: `${stats?.answerAccuracy?.againPercent ?? 0}%` }}
                 />
               </div>
               <p className="text-mono text-lg font-semibold text-[var(--rating-again)]">
-                {stats?.answerAccuracy.againPercent?.toFixed(1) ?? 0}%
+                {stats?.answerAccuracy?.againPercent?.toFixed(1) ?? 0}%
               </p>
               <p className="text-caption text-[var(--text-tertiary)]">Again</p>
             </div>
@@ -209,11 +209,11 @@ export function Statistics() {
               <div className="w-full h-2 rounded-full bg-[var(--bg-tertiary)] mb-2">
                 <div
                   className="h-full rounded-full bg-[var(--rating-hard)]"
-                  style={{ width: `${stats?.answerAccuracy.hardPercent ?? 0}%` }}
+                  style={{ width: `${stats?.answerAccuracy?.hardPercent ?? 0}%` }}
                 />
               </div>
               <p className="text-mono text-lg font-semibold text-[var(--rating-hard)]">
-                {stats?.answerAccuracy.hardPercent?.toFixed(1) ?? 0}%
+                {stats?.answerAccuracy?.hardPercent?.toFixed(1) ?? 0}%
               </p>
               <p className="text-caption text-[var(--text-tertiary)]">Hard</p>
             </div>
@@ -221,11 +221,11 @@ export function Statistics() {
               <div className="w-full h-2 rounded-full bg-[var(--bg-tertiary)] mb-2">
                 <div
                   className="h-full rounded-full bg-[var(--rating-good)]"
-                  style={{ width: `${stats?.answerAccuracy.goodPercent ?? 0}%` }}
+                  style={{ width: `${stats?.answerAccuracy?.goodPercent ?? 0}%` }}
                 />
               </div>
               <p className="text-mono text-lg font-semibold text-[var(--rating-good)]">
-                {stats?.answerAccuracy.goodPercent?.toFixed(1) ?? 0}%
+                {stats?.answerAccuracy?.goodPercent?.toFixed(1) ?? 0}%
               </p>
               <p className="text-caption text-[var(--text-tertiary)]">Good</p>
             </div>
@@ -233,17 +233,17 @@ export function Statistics() {
               <div className="w-full h-2 rounded-full bg-[var(--bg-tertiary)] mb-2">
                 <div
                   className="h-full rounded-full bg-[var(--rating-easy)]"
-                  style={{ width: `${stats?.answerAccuracy.easyPercent ?? 0}%` }}
+                  style={{ width: `${stats?.answerAccuracy?.easyPercent ?? 0}%` }}
                 />
               </div>
               <p className="text-mono text-lg font-semibold text-[var(--rating-easy)]">
-                {stats?.answerAccuracy.easyPercent?.toFixed(1) ?? 0}%
+                {stats?.answerAccuracy?.easyPercent?.toFixed(1) ?? 0}%
               </p>
               <p className="text-caption text-[var(--text-tertiary)]">Easy</p>
             </div>
           </div>
           <p className="text-body-sm text-[var(--text-tertiary)] text-center mt-4">
-            Total reviews: <span className="text-mono">{stats?.answerAccuracy.totalReviews ?? 0}</span>
+            Total reviews: <span className="text-mono">{stats?.answerAccuracy?.totalReviews ?? 0}</span>
           </p>
         </div>
 
