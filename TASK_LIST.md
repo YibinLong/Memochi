@@ -192,20 +192,20 @@
 
 | Status | Task | Priority | Dependencies |
 |--------|------|----------|--------------|
-| [ ] | **Task 4.2.1:** Create Card/Note TypeScript types and API hooks | P0 | 1.2.1 |
-| [ ] | **Task 4.2.2:** Implement card editor modal component following DESIGN.md | P0 | 1.1.6, 4.2.1 |
-| [ ] | **Task 4.2.3:** Create field input components with auto-expanding textarea | P0 | 4.2.2 |
-| [ ] | **Task 4.2.4:** Implement note type selector dropdown | P0 | 4.2.2, 4.1.1 |
-| [ ] | **Task 4.2.5:** Implement deck selector dropdown with hierarchical display | P0 | 4.2.2 |
-| [ ] | **Task 4.2.6:** Implement tag input with autocomplete and chip display | P0 | 4.2.2 |
-| [ ] | **Task 4.2.7:** Add rich text toolbar (bold, italic, cloze, image) | P0 | 4.2.3 |
-| [ ] | **Task 4.2.8:** Implement cloze deletion creation (select text + Cmd+Shift+C) | P0 | 4.2.7 |
-| [ ] | **Task 4.2.9:** Implement image insertion with media storage | P0 | 4.2.7, 2.3.6 |
-| [ ] | **Task 4.2.10:** Create Tauri commands for card CRUD operations | P0 | 2.3.1, 2.3.2 |
-| [ ] | **Task 4.2.11:** Implement keyboard shortcut Cmd+N for new card | P0 | 4.2.2 |
-| [ ] | **Task 4.2.12:** Implement keyboard shortcut Cmd+Enter to save | P0 | 4.2.2 |
-| [ ] | **Task 4.2.13:** Add "Save and Add Another" flow for batch card creation | P1 | 4.2.2 |
-| [ ] | **Task 4.2.14:** Write component tests for card editor | P0 | 4.2.2-4.2.12 |
+| [x] | **Task 4.2.1:** Create Card/Note TypeScript types and API hooks | P0 | 1.2.1 |
+| [x] | **Task 4.2.2:** Implement card editor modal component following DESIGN.md | P0 | 1.1.6, 4.2.1 |
+| [x] | **Task 4.2.3:** Create field input components with auto-expanding textarea | P0 | 4.2.2 |
+| [x] | **Task 4.2.4:** Implement note type selector dropdown | P0 | 4.2.2, 4.1.1 |
+| [x] | **Task 4.2.5:** Implement deck selector dropdown with hierarchical display | P0 | 4.2.2 |
+| [x] | **Task 4.2.6:** Implement tag input with autocomplete and chip display | P0 | 4.2.2 |
+| [x] | **Task 4.2.7:** Add rich text toolbar (bold, italic, cloze, image) | P0 | 4.2.3 |
+| [x] | **Task 4.2.8:** Implement cloze deletion creation (select text + Cmd+Shift+C) | P0 | 4.2.7 |
+| [x] | **Task 4.2.9:** Implement image insertion with media storage | P0 | 4.2.7, 2.3.6 |
+| [x] | **Task 4.2.10:** Create Tauri commands for card CRUD operations | P0 | 2.3.1, 2.3.2 |
+| [x] | **Task 4.2.11:** Implement keyboard shortcut Cmd+N for new card | P0 | 4.2.2 |
+| [x] | **Task 4.2.12:** Implement keyboard shortcut Cmd+Enter to save | P0 | 4.2.2 |
+| [x] | **Task 4.2.13:** Add "Save and Add Another" flow for batch card creation | P1 | 4.2.2 |
+| [x] | **Task 4.2.14:** Write component tests for card editor | P0 | 4.2.2-4.2.12 |
 
 **Acceptance:** Users can create and edit cards with all field types, tags, and media.
 
