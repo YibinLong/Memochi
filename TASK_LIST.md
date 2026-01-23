@@ -630,11 +630,11 @@
 
 | Status | Task | Priority | Dependencies |
 |--------|------|----------|--------------|
-| [ ] | **Task 11.3.1:** Create CSV parser module in Rust | P2 | 1.1.4 |
-| [ ] | **Task 11.3.2:** Implement field mapping UI (CSV columns to note fields) | P2 | 11.3.1 |
-| [ ] | **Task 11.3.3:** Create import preview showing first few rows | P2 | 11.3.2 |
-| [ ] | **Task 11.3.4:** Implement batch card creation from CSV | P2 | 11.3.3, 2.3.1 |
-| [ ] | **Task 11.3.5:** Handle duplicate detection and merge options | P2 | 11.3.4 |
+| [x] | **Task 11.3.1:** Create CSV parser module in Rust | P2 | 1.1.4 |
+| [x] | **Task 11.3.2:** Implement field mapping UI (CSV columns to note fields) | P2 | 11.3.1 |
+| [x] | **Task 11.3.3:** Create import preview showing first few rows | P2 | 11.3.2 |
+| [x] | **Task 11.3.4:** Implement batch card creation from CSV | P2 | 11.3.3, 2.3.1 |
+| [x] | **Task 11.3.5:** Handle duplicate detection and merge options | P2 | 11.3.4 |
 
 **Acceptance:** Users can import cards from CSV with field mapping.
 
