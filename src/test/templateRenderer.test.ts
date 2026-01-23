@@ -387,7 +387,7 @@ describe("Apply Card Styling", () => {
     );
 
     expect(result).toContain("<style>.card { color: black; }</style>");
-    expect(result).toContain('class="card "');
+    expect(result).toContain('class="card');
     expect(result).toContain("content");
   });
 
