@@ -81,6 +81,11 @@ pub fn run() {
             // Import/Export commands
             commands::import_export::import_apkg,
             commands::import_export::export_apkg,
+            commands::import_export::import_apkg_legacy,
+            commands::import_export::export_apkg_legacy,
+            commands::import_export::backup_database,
+            commands::import_export::list_backups,
+            commands::import_export::restore_backup,
 
             // Stats command
             commands::stats::get_stats,
