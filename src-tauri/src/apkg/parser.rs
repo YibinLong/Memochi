@@ -107,8 +107,12 @@ pub fn parse_apkg_full<P: AsRef<Path>>(path: P) -> ApkgResult<ParsedApkg> {
     // Extract media files
     let media = extract_media_files(&mut archive, &media_map)?;
 
-    // Create temp file for SQLite
-    let temp_dir = std::env::temp_dir().join("memochi_import");
+    // Create temp file for SQLite with unique directory to avoid race conditions
+    let unique_id = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    let temp_dir = std::env::temp_dir().join(format!("memochi_import_{}", unique_id));
     std::fs::create_dir_all(&temp_dir)?;
     let db_path = temp_dir.join("collection.anki2");
     std::fs::write(&db_path, &collection_data)?;
