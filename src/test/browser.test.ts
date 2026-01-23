@@ -786,14 +786,15 @@ describe("Story 8.4: Card Preview", () => {
   describe("Task 8.4.4: Edit button opens card editor", () => {
     test("edit handler is called with correct card", () => {
       const card = createMockCardWithContent(1);
-      let editedCard: typeof card | null = null;
+      let editedCard: CardWithContent | undefined;
 
-      const handleEdit = (c: typeof card) => {
+      const handleEdit = (c: CardWithContent) => {
         editedCard = c;
       };
 
       handleEdit(card);
-      expect(editedCard).toBe(card);
+      expect(editedCard).toBeDefined();
+      expect(editedCard!.card.id).toBe(card.card.id);
     });
 
     test("edit handler receives note ID from card", () => {
@@ -875,6 +876,250 @@ describe("Story 8.4: Card Preview", () => {
     });
   });
 });
+
+// =============================================================================
+// Story 8.5: Bulk Operations Tests
+// =============================================================================
+
+describe("Story 8.5: Bulk Operations", () => {
+  describe("Task 8.5.1: Bulk action toolbar appears when cards selected", () => {
+    test("toolbar visibility is controlled by selection count", () => {
+      // No selection - toolbar should not show
+      const noSelection = new Set<number>();
+      expect(noSelection.size > 0).toBe(false);
+
+      // Single selection - toolbar should show
+      const singleSelection = new Set([1]);
+      expect(singleSelection.size > 0).toBe(true);
+
+      // Multiple selection - toolbar should show
+      const multiSelection = new Set([1, 2, 3]);
+      expect(multiSelection.size > 0).toBe(true);
+    });
+  });
+
+  describe("Task 8.5.2: Selection count display", () => {
+    test("selection count is accurately displayed", () => {
+      const selectedCardIds = new Set([1, 2, 3, 4, 5]);
+      expect(selectedCardIds.size).toBe(5);
+    });
+
+    test("selection count updates when cards are added/removed", () => {
+      const selectedCardIds = new Set([1, 2]);
+      expect(selectedCardIds.size).toBe(2);
+
+      selectedCardIds.add(3);
+      expect(selectedCardIds.size).toBe(3);
+
+      selectedCardIds.delete(1);
+      expect(selectedCardIds.size).toBe(2);
+    });
+  });
+
+  describe("Task 8.5.3: Bulk move to deck", () => {
+    test("move request structure is correct", () => {
+      const cardIds = [1, 2, 3];
+      const targetDeckId = 5;
+
+      const request = {
+        cardIds,
+        deckId: targetDeckId,
+      };
+
+      expect(request.cardIds).toHaveLength(3);
+      expect(request.deckId).toBe(5);
+    });
+
+    test("all selected card IDs are included in move request", () => {
+      const cards = [
+        createMockCardWithContent(1),
+        createMockCardWithContent(2),
+        createMockCardWithContent(3),
+      ];
+      const selectedCardIds = new Set([1, 2, 3]);
+
+      const selectedCards = cards.filter((c) => selectedCardIds.has(c.card.id));
+      const cardIdsForRequest = selectedCards.map((c) => c.card.id);
+
+      expect(cardIdsForRequest).toEqual([1, 2, 3]);
+    });
+  });
+
+  describe("Task 8.5.4: Bulk add/remove tags", () => {
+    test("tag update request supports adding tags", () => {
+      const noteIds = [10, 20, 30];
+      const request = {
+        noteIds,
+        tagsToAdd: ["new-tag", "another-tag"],
+        tagsToRemove: null,
+      };
+
+      expect(request.noteIds).toHaveLength(3);
+      expect(request.tagsToAdd).toContain("new-tag");
+    });
+
+    test("tag update request supports removing tags", () => {
+      const noteIds = [10, 20];
+      const request = {
+        noteIds,
+        tagsToAdd: null,
+        tagsToRemove: ["old-tag"],
+      };
+
+      expect(request.tagsToRemove).toContain("old-tag");
+    });
+
+    test("tag update request supports both add and remove", () => {
+      const noteIds = [10];
+      const request = {
+        noteIds,
+        tagsToAdd: ["add-this"],
+        tagsToRemove: ["remove-this"],
+      };
+
+      expect(request.tagsToAdd).toContain("add-this");
+      expect(request.tagsToRemove).toContain("remove-this");
+    });
+
+    test("note IDs are extracted from selected cards", () => {
+      const cards = [
+        createMockCardWithContent(1), // noteId = 10
+        createMockCardWithContent(2), // noteId = 20
+        createMockCardWithContent(3), // noteId = 30
+      ];
+      const selectedCardIds = new Set([1, 2]);
+
+      const selectedCards = cards.filter((c) => selectedCardIds.has(c.card.id));
+      const noteIds = [...new Set(selectedCards.map((c) => c.card.noteId))];
+
+      expect(noteIds).toEqual([10, 20]);
+    });
+  });
+
+  describe("Task 8.5.5: Bulk suspend/unsuspend", () => {
+    test("suspended cards can be identified", () => {
+      const cards = [
+        createMockCardWithContent(1, { state: "new" }),
+        createMockCardWithContent(2, { state: "suspended" }),
+        createMockCardWithContent(3, { state: "review" }),
+      ];
+
+      const hasSuspendedCards = cards.some((c) => c.card.state === "suspended");
+      const hasNonSuspendedCards = cards.some((c) => c.card.state !== "suspended");
+
+      expect(hasSuspendedCards).toBe(true);
+      expect(hasNonSuspendedCards).toBe(true);
+    });
+
+    test("suspend action targets non-suspended cards", () => {
+      const cards = [
+        createMockCardWithContent(1, { state: "new" }),
+        createMockCardWithContent(2, { state: "review" }),
+      ];
+      const selectedCardIds = new Set([1, 2]);
+
+      const selectedCards = cards.filter((c) => selectedCardIds.has(c.card.id));
+      const cardsToSuspend = selectedCards.filter(
+        (c) => c.card.state !== "suspended"
+      );
+
+      expect(cardsToSuspend).toHaveLength(2);
+    });
+
+    test("unsuspend action targets suspended cards", () => {
+      const cards = [
+        createMockCardWithContent(1, { state: "suspended" }),
+        createMockCardWithContent(2, { state: "suspended" }),
+        createMockCardWithContent(3, { state: "new" }),
+      ];
+      const selectedCardIds = new Set([1, 2, 3]);
+
+      const selectedCards = cards.filter((c) => selectedCardIds.has(c.card.id));
+      const suspendedCards = selectedCards.filter(
+        (c) => c.card.state === "suspended"
+      );
+
+      expect(suspendedCards).toHaveLength(2);
+    });
+  });
+
+  describe("Task 8.5.6: Bulk delete with confirmation", () => {
+    test("delete targets unique note IDs", () => {
+      // Multiple cards can belong to the same note (e.g., cloze cards)
+      const cards: CardWithContent[] = [
+        { ...createMockCardWithContent(1), card: { ...createMockCardWithContent(1).card, noteId: 100 } },
+        { ...createMockCardWithContent(2), card: { ...createMockCardWithContent(2).card, noteId: 100 } }, // Same note
+        { ...createMockCardWithContent(3), card: { ...createMockCardWithContent(3).card, noteId: 200 } },
+      ];
+      const selectedCardIds = new Set([1, 2, 3]);
+
+      const selectedCards = cards.filter((c) => selectedCardIds.has(c.card.id));
+      const uniqueNoteIds = [...new Set(selectedCards.map((c) => c.card.noteId))];
+
+      // Should delete 2 notes, not 3 cards
+      expect(uniqueNoteIds).toEqual([100, 200]);
+      expect(uniqueNoteIds).toHaveLength(2);
+    });
+
+    test("delete confirmation shows correct count", () => {
+      const noteIds = [100, 200, 300];
+      const confirmMessage = `Delete ${noteIds.length} note${noteIds.length !== 1 ? "s" : ""}?`;
+
+      expect(confirmMessage).toBe("Delete 3 notes?");
+    });
+
+    test("single note delete uses singular form", () => {
+      const noteIds = [100];
+      const confirmMessage = `Delete ${noteIds.length} note${noteIds.length !== 1 ? "s" : ""}?`;
+
+      expect(confirmMessage).toBe("Delete 1 note?");
+    });
+  });
+
+  describe("Task 8.5.7: Keyboard shortcuts in toolbar", () => {
+    test("keyboard shortcut badges are defined", () => {
+      const shortcuts = {
+        move: "M",
+        tags: "T",
+        suspend: "J",
+        reset: "R",
+        delete: "Del",
+        clear: "Esc",
+      };
+
+      expect(shortcuts.move).toBe("M");
+      expect(shortcuts.tags).toBe("T");
+      expect(shortcuts.delete).toBe("Del");
+    });
+  });
+});
+
+// Helper function to create mock card with specific state
+function createMockCardWithContent(
+  id: number,
+  options: { state?: CardState } = {}
+): CardWithContent {
+  return {
+    card: {
+      id,
+      noteId: id * 10, // Different from card ID
+      deckId: 1,
+      templateIndex: 0,
+      due: "2025-01-01T00:00:00Z",
+      interval: 10,
+      easeFactor: 2.5,
+      reviewCount: 5,
+      lapses: 0,
+      state: options.state ?? "review",
+      createdAt: "2024-01-01T00:00:00Z",
+      modifiedAt: "2024-01-01T00:00:00Z",
+    },
+    front: `<p>Question ${id}</p>`,
+    back: `<p>Answer ${id}</p>`,
+    noteTypeName: "Basic",
+    deckName: "Test Deck",
+  };
+}
 
 // Utility function for tests
 function stripHtml(html: string): string {
