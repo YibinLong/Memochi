@@ -18,8 +18,8 @@ import { BrowserCardList } from "../components/BrowserCardList";
 import { ActiveFilters } from "../components/ActiveFilters";
 import { BulkActionToolbar } from "../components/BulkActionToolbar";
 import { CardEditor } from "../components/CardEditor";
-import { Button } from "../components/Button";
-import { ThemeToggle } from "../components/ThemeToggle";
+import { Navigation } from "../components/Navigation";
+import { useGlobalShortcuts } from "../components/GlobalShortcuts";
 import type { CardWithContent, Deck, Note } from "../types";
 
 export function Browser() {
@@ -221,11 +221,6 @@ export function Browser() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [clearSelection, isFilterPanelCollapsed, toggleFilterPanel, handleCardEdit]);
 
-  // Navigation handlers
-  const handleBackToDashboard = useCallback(() => {
-    navigate("/");
-  }, [navigate]);
-
   const handleDeckChange = useCallback(
     (deck: Deck | null) => {
       setSelectedDeck(deck);
@@ -257,49 +252,16 @@ export function Browser() {
     return undefined;
   }, [error, clearError]);
 
+  // Global shortcuts for help modal
+  const { showShortcutsModal } = useGlobalShortcuts();
+
   return (
     <div className="min-h-screen bg-[var(--bg-primary)] flex flex-col">
-      {/* Header */}
-      <header className="flex-shrink-0 border-b border-[var(--border-primary)] bg-[var(--bg-primary)]">
-        <div className="px-4 py-3 flex items-center justify-between gap-4">
-          {/* Left section: Back button and title */}
-          <div className="flex items-center gap-4">
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={handleBackToDashboard}
-              leftIcon={
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M10 19l-7-7m0 0l7-7m-7 7h18"
-                  />
-                </svg>
-              }
-            >
-              Back
-            </Button>
-            <div>
-              <h1 className="text-heading text-[var(--text-primary)]">
-                Card Browser
-              </h1>
-              {selectedDeck && (
-                <p className="text-body-sm text-[var(--text-secondary)]">
-                  {selectedDeck.name}
-                </p>
-              )}
-            </div>
-          </div>
-
-          {/* Center section: Deck selector */}
-          <div className="flex-1 max-w-xs">
+      {/* Navigation */}
+      <Navigation
+        rightContent={
+          <div className="flex items-center gap-2">
+            {/* Deck selector */}
             <select
               value={selectedDeck?.id || ""}
               onChange={(e) => {
@@ -311,7 +273,7 @@ export function Browser() {
                   if (deck) handleDeckChange(deck);
                 }
               }}
-              className="input w-full"
+              className="input w-48"
             >
               <option value="">All Decks</option>
               {decks.map((deck) => (
@@ -320,10 +282,7 @@ export function Browser() {
                 </option>
               ))}
             </select>
-          </div>
-
-          {/* Right section: Panel toggles */}
-          <div className="flex items-center gap-2">
+            {/* Panel toggles */}
             <button
               onClick={toggleFilterPanel}
               className={`p-2 rounded-md transition-colors duration-100 ${
@@ -372,10 +331,9 @@ export function Browser() {
                 />
               </svg>
             </button>
-            <ThemeToggle />
           </div>
-        </div>
-      </header>
+        }
+      />
 
       {/* Bulk action toolbar - Story 8.5 */}
       {selectedCards.length > 0 && (
@@ -472,19 +430,17 @@ export function Browser() {
           <span>Edit</span>
         </span>
         <span className="flex items-center gap-1">
-          <span className="kbd">Esc</span>
-          <span>Clear selection</span>
-        </span>
-        <span className="flex items-center gap-1">
-          <span className="kbd">⌘</span>
-          <span className="kbd">A</span>
-          <span>Select all</span>
-        </span>
-        <span className="flex items-center gap-1">
           <span className="kbd">⌘</span>
           <span className="kbd">F</span>
           <span>Search</span>
         </span>
+        <button
+          onClick={showShortcutsModal}
+          className="flex items-center gap-1 hover:text-[var(--text-secondary)] transition-colors"
+        >
+          <span className="kbd">?</span>
+          <span>Shortcuts</span>
+        </button>
       </div>
 
       {/* Card Editor Modal - Task 8.4.4 */}

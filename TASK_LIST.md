@@ -545,12 +545,12 @@
 
 | Status | Task | Priority | Dependencies |
 |--------|------|----------|--------------|
-| [ ] | **Task 10.2.1:** Create navigation sidebar or header with page links | P0 | 1.1.6 |
-| [ ] | **Task 10.2.2:** Implement react-router navigation between pages | P0 | 10.2.1 |
-| [ ] | **Task 10.2.3:** Create keyboard shortcut system (global event listener) | P1 | 1.2.1 |
-| [ ] | **Task 10.2.4:** Register global shortcuts (Cmd+N, Cmd+F, Esc) | P1 | 10.2.3 |
-| [ ] | **Task 10.2.5:** Show keyboard shortcut hints in UI elements | P1 | 10.2.4 |
-| [ ] | **Task 10.2.6:** Create keyboard shortcut help modal | P1 | 10.2.4 |
+| [x] | **Task 10.2.1:** Create navigation sidebar or header with page links | P0 | 1.1.6 |
+| [x] | **Task 10.2.2:** Implement react-router navigation between pages | P0 | 10.2.1 |
+| [x] | **Task 10.2.3:** Create keyboard shortcut system (global event listener) | P1 | 1.2.1 |
+| [x] | **Task 10.2.4:** Register global shortcuts (Cmd+N, Cmd+F, Esc) | P1 | 10.2.3 |
+| [x] | **Task 10.2.5:** Show keyboard shortcut hints in UI elements | P1 | 10.2.4 |
+| [x] | **Task 10.2.6:** Create keyboard shortcut help modal | P1 | 10.2.4 |
 
 **Acceptance:** Navigation works, all documented shortcuts functional.
 

@@ -9,7 +9,8 @@ import { SummaryPanel } from "../components/SummaryPanel";
 import { ContextMenu, type MenuItem } from "../components/ContextMenu";
 import { DeckDialog } from "../components/DeckDialog";
 import { Button } from "../components/Button";
-import { ThemeToggle } from "../components/ThemeToggle";
+import { Navigation } from "../components/Navigation";
+import { useGlobalShortcuts } from "../components/GlobalShortcuts";
 
 type DeckDialogMode = "create" | "rename" | "delete";
 
@@ -149,85 +150,38 @@ export function Dashboard() {
     (s) => s.dueCards > 0
   );
 
+  // Global shortcuts context
+  const { showShortcutsModal } = useGlobalShortcuts();
+
   return (
     <div className="min-h-screen bg-[var(--bg-primary)]">
-      {/* Header */}
-      <header className="border-b border-[var(--border-primary)] bg-[var(--bg-primary)]">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-          <h1 className="text-display-md text-[var(--text-primary)]">
-            Memochi
-          </h1>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => navigate("/statistics")}
-              leftIcon={
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-                  />
-                </svg>
-              }
-            >
-              Stats
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => navigate("/browser")}
-              leftIcon={
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 6h16M4 10h16M4 14h16M4 18h16"
-                  />
-                </svg>
-              }
-            >
-              Browse
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setDialog({ isOpen: true, mode: "create", deck: null })}
-              leftIcon={
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 4v16m8-8H4"
-                  />
-                </svg>
-              }
-            >
-              New Deck
-            </Button>
-            <ThemeToggle />
-          </div>
-        </div>
-      </header>
+      {/* Navigation */}
+      <Navigation
+        rightContent={
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => setDialog({ isOpen: true, mode: "create", deck: null })}
+            leftIcon={
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M12 4v16m8-8H4"
+                />
+              </svg>
+            }
+          >
+            New Deck
+          </Button>
+        }
+      />
 
       {/* Main content */}
       <main className="max-w-7xl mx-auto px-6 py-8">
@@ -296,10 +250,19 @@ export function Dashboard() {
         </button>
       )}
 
-      {/* Keyboard hint */}
-      <div className="fixed bottom-8 left-8 flex items-center gap-2 text-body-sm text-[var(--text-tertiary)]">
-        <span className="kbd">Enter</span>
-        <span>Start Review</span>
+      {/* Keyboard hints */}
+      <div className="fixed bottom-8 left-8 flex items-center gap-4 text-body-sm text-[var(--text-tertiary)]">
+        <div className="flex items-center gap-2">
+          <span className="kbd">Enter</span>
+          <span>Start Review</span>
+        </div>
+        <button
+          onClick={showShortcutsModal}
+          className="flex items-center gap-2 hover:text-[var(--text-secondary)] transition-colors"
+        >
+          <span className="kbd">?</span>
+          <span>Shortcuts</span>
+        </button>
       </div>
 
       {/* Context menu */}

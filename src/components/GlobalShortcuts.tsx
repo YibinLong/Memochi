@@ -1,0 +1,133 @@
+// Global keyboard shortcuts provider
+// Story 10.2: Global Navigation and Keyboard Shortcuts - Tasks 10.2.3, 10.2.4
+
+import { useEffect, useState, createContext, useContext, useCallback } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { KeyboardShortcutsModal } from "./KeyboardShortcutsModal";
+
+interface GlobalShortcutsContextValue {
+  showShortcutsModal: () => void;
+  hideShortcutsModal: () => void;
+}
+
+const GlobalShortcutsContext = createContext<GlobalShortcutsContextValue | null>(null);
+
+export function useGlobalShortcuts() {
+  const context = useContext(GlobalShortcutsContext);
+  if (!context) {
+    throw new Error("useGlobalShortcuts must be used within GlobalShortcutsProvider");
+  }
+  return context;
+}
+
+interface GlobalShortcutsProviderProps {
+  children: React.ReactNode;
+}
+
+export function GlobalShortcutsProvider({ children }: GlobalShortcutsProviderProps) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [isShortcutsModalOpen, setIsShortcutsModalOpen] = useState(false);
+
+  const showShortcutsModal = useCallback(() => {
+    setIsShortcutsModalOpen(true);
+  }, []);
+
+  const hideShortcutsModal = useCallback(() => {
+    setIsShortcutsModalOpen(false);
+  }, []);
+
+  // Check if we're on a review page (shortcuts are handled locally there)
+  const isReviewPage = location.pathname.startsWith("/review");
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Don't handle shortcuts when typing in inputs
+      const activeElement = document.activeElement;
+      const isInputActive =
+        activeElement instanceof HTMLInputElement ||
+        activeElement instanceof HTMLTextAreaElement ||
+        activeElement instanceof HTMLSelectElement;
+
+      const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0;
+      const modKey = isMac ? e.metaKey : e.ctrlKey;
+
+      // Always allow ? to show shortcuts help
+      if (e.key === "?" && !isInputActive) {
+        e.preventDefault();
+        setIsShortcutsModalOpen(true);
+        return;
+      }
+
+      // Skip navigation shortcuts during review session (handled by Review component)
+      if (isReviewPage) {
+        // Allow Escape to exit review
+        if (e.key === "Escape" && !isInputActive) {
+          e.preventDefault();
+          navigate("/");
+        }
+        return;
+      }
+
+      // Handle global shortcuts
+      if (!isInputActive) {
+        // Number keys for navigation (only on non-review pages)
+        if (e.key === "1" && !modKey && !e.shiftKey && !e.altKey) {
+          e.preventDefault();
+          navigate("/");
+          return;
+        }
+
+        if (e.key === "2" && !modKey && !e.shiftKey && !e.altKey) {
+          e.preventDefault();
+          navigate("/browser");
+          return;
+        }
+
+        if (e.key === "3" && !modKey && !e.shiftKey && !e.altKey) {
+          e.preventDefault();
+          navigate("/statistics");
+          return;
+        }
+
+        // Escape to go back (on non-home pages)
+        if (e.key === "Escape") {
+          e.preventDefault();
+          if (location.pathname !== "/") {
+            navigate("/");
+          }
+          return;
+        }
+      }
+
+      // Cmd+F to focus search (works even in inputs for some contexts)
+      if (modKey && e.key === "f") {
+        // Let the Browser page handle this
+        if (location.pathname.startsWith("/browser")) {
+          return;
+        }
+        // Navigate to browser with search focus
+        e.preventDefault();
+        navigate("/browser");
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [navigate, location.pathname, isReviewPage]);
+
+  const contextValue: GlobalShortcutsContextValue = {
+    showShortcutsModal,
+    hideShortcutsModal,
+  };
+
+  return (
+    <GlobalShortcutsContext.Provider value={contextValue}>
+      {children}
+      <KeyboardShortcutsModal
+        isOpen={isShortcutsModalOpen}
+        onClose={hideShortcutsModal}
+      />
+    </GlobalShortcutsContext.Provider>
+  );
+}

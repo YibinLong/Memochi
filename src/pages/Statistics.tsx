@@ -1,11 +1,11 @@
 // Statistics page - dashboard with visualizations
 
 import { useState, useEffect, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
 import { invoke } from "@tauri-apps/api/core";
 import type { ComprehensiveStats } from "../types";
 import { Button } from "../components/Button";
-import { ThemeToggle } from "../components/ThemeToggle";
+import { Navigation } from "../components/Navigation";
+import { useGlobalShortcuts } from "../components/GlobalShortcuts";
 import { StatCard } from "../components/statistics/StatCard";
 import { CircularProgress } from "../components/statistics/CircularProgress";
 import { ReviewHeatmap } from "../components/statistics/ReviewHeatmap";
@@ -14,7 +14,6 @@ import { CardDistributionBar } from "../components/statistics/CardDistributionBa
 import { IntervalHistogram } from "../components/statistics/IntervalHistogram";
 
 export function Statistics() {
-  const navigate = useNavigate();
   const [stats, setStats] = useState<ComprehensiveStats | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -41,27 +40,10 @@ export function Statistics() {
     fetchStats();
   }, []);
 
-  // Keyboard shortcuts
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      // Ignore if typing in an input
-      if (
-        e.target instanceof HTMLInputElement ||
-        e.target instanceof HTMLTextAreaElement
-      ) {
-        return;
-      }
+  // Global shortcuts for help modal
+  const { showShortcutsModal } = useGlobalShortcuts();
 
-      // Escape to go back to dashboard
-      if (e.key === "Escape") {
-        e.preventDefault();
-        navigate("/");
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [navigate]);
+  // Keyboard shortcuts are now handled by GlobalShortcutsProvider
 
   // Format time in minutes and hours
   const formatStudyTime = useCallback((ms: number): string => {
@@ -115,38 +97,8 @@ export function Statistics() {
 
   return (
     <div className="min-h-screen bg-[var(--bg-primary)]">
-      {/* Header */}
-      <header className="border-b border-[var(--border-primary)] bg-[var(--bg-primary)]">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <button
-              className="p-2 rounded-md hover:bg-[var(--bg-hover)] transition-colors duration-100"
-              onClick={() => navigate("/")}
-              title="Back to Dashboard"
-            >
-              <svg className="w-5 h-5 text-[var(--text-secondary)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-              </svg>
-            </button>
-            <h1 className="text-display-md text-[var(--text-primary)]">Statistics</h1>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => navigate("/browser")}
-              leftIcon={
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 10h16M4 14h16M4 18h16" />
-                </svg>
-              }
-            >
-              Browse
-            </Button>
-            <ThemeToggle />
-          </div>
-        </div>
-      </header>
+      {/* Navigation */}
+      <Navigation />
 
       {/* Main content */}
       <main className="max-w-7xl mx-auto px-6 py-8">
@@ -339,10 +291,21 @@ export function Statistics() {
         </div>
       </main>
 
-      {/* Keyboard hint */}
-      <div className="fixed bottom-8 left-8 flex items-center gap-2 text-body-sm text-[var(--text-tertiary)]">
-        <span className="kbd">Esc</span>
-        <span>Back to Dashboard</span>
+      {/* Keyboard hints */}
+      <div className="fixed bottom-8 left-8 flex items-center gap-4 text-body-sm text-[var(--text-tertiary)]">
+        <div className="flex items-center gap-2">
+          <span className="kbd">1</span>
+          <span className="kbd">2</span>
+          <span className="kbd">3</span>
+          <span>Navigate</span>
+        </div>
+        <button
+          onClick={showShortcutsModal}
+          className="flex items-center gap-2 hover:text-[var(--text-secondary)] transition-colors"
+        >
+          <span className="kbd">?</span>
+          <span>Shortcuts</span>
+        </button>
       </div>
     </div>
   );
