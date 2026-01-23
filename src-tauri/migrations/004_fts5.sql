@@ -1,7 +1,7 @@
--- FTS5 full-text search virtual table
+-- FTS5 full-text search virtual table (one row per card for accurate deck filtering)
 
--- Create FTS5 virtual table for fast text search
 CREATE VIRTUAL TABLE IF NOT EXISTS cards_fts USING fts5(
+    card_id UNINDEXED,
     note_id UNINDEXED,
     deck_id UNINDEXED,
     fields,
@@ -9,54 +9,32 @@ CREATE VIRTUAL TABLE IF NOT EXISTS cards_fts USING fts5(
     tokenize='unicode61 remove_diacritics 1'
 );
 
--- Populate FTS table with existing data
-INSERT INTO cards_fts (note_id, deck_id, fields, tags)
-SELECT
-    n.id,
-    c.deck_id,
-    n.fields,
-    n.tags
-FROM notes n
-JOIN cards c ON c.note_id = n.id;
+-- Populate FTS table with existing data (one row per card)
+INSERT INTO cards_fts (card_id, note_id, deck_id, fields, tags)
+SELECT c.id, n.id, c.deck_id, n.fields, n.tags
+FROM cards c
+JOIN notes n ON n.id = c.note_id;
 
--- Triggers to keep FTS in sync with notes table
+-- Triggers to keep FTS in sync
 
--- Insert trigger
-CREATE TRIGGER IF NOT EXISTS notes_ai AFTER INSERT ON notes BEGIN
-    INSERT INTO cards_fts (note_id, deck_id, fields, tags)
-    SELECT
-        NEW.id,
-        c.deck_id,
-        NEW.fields,
-        NEW.tags
-    FROM cards c WHERE c.note_id = NEW.id;
-END;
-
--- Update trigger
-CREATE TRIGGER IF NOT EXISTS notes_au AFTER UPDATE ON notes BEGIN
-    DELETE FROM cards_fts WHERE note_id = OLD.id;
-    INSERT INTO cards_fts (note_id, deck_id, fields, tags)
-    SELECT
-        NEW.id,
-        c.deck_id,
-        NEW.fields,
-        NEW.tags
-    FROM cards c WHERE c.note_id = NEW.id;
-END;
-
--- Delete trigger
-CREATE TRIGGER IF NOT EXISTS notes_ad AFTER DELETE ON notes BEGIN
-    DELETE FROM cards_fts WHERE note_id = OLD.id;
-END;
-
--- Trigger for card deck changes (updates FTS deck_id)
-CREATE TRIGGER IF NOT EXISTS cards_au_deck AFTER UPDATE OF deck_id ON cards BEGIN
-    DELETE FROM cards_fts WHERE note_id = OLD.note_id;
-    INSERT INTO cards_fts (note_id, deck_id, fields, tags)
-    SELECT
-        n.id,
-        NEW.deck_id,
-        n.fields,
-        n.tags
+-- Insert FTS row when card is created
+CREATE TRIGGER IF NOT EXISTS cards_ai AFTER INSERT ON cards BEGIN
+    INSERT INTO cards_fts (card_id, note_id, deck_id, fields, tags)
+    SELECT NEW.id, NEW.note_id, NEW.deck_id, n.fields, n.tags
     FROM notes n WHERE n.id = NEW.note_id;
+END;
+
+-- Update FTS when card moves to different deck
+CREATE TRIGGER IF NOT EXISTS cards_au_deck AFTER UPDATE OF deck_id ON cards BEGIN
+    UPDATE cards_fts SET deck_id = NEW.deck_id WHERE card_id = OLD.id;
+END;
+
+-- Delete FTS row when card is deleted
+CREATE TRIGGER IF NOT EXISTS cards_ad AFTER DELETE ON cards BEGIN
+    DELETE FROM cards_fts WHERE card_id = OLD.id;
+END;
+
+-- Update all FTS rows when note content changes
+CREATE TRIGGER IF NOT EXISTS notes_au AFTER UPDATE ON notes BEGIN
+    UPDATE cards_fts SET fields = NEW.fields, tags = NEW.tags WHERE note_id = OLD.id;
 END;
