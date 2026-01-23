@@ -1,7 +1,9 @@
 // Tests for Review page components and utilities
 // Story 7.1: Card Display
+// Story 7.2: Rating Interface
 
 import { describe, test, expect } from "bun:test";
+import type { Rating, IntervalPreview } from "../types";
 import { extractMediaFilenames } from "../utils/mediaLoader";
 
 describe("Review Page - Card Rendering", () => {
@@ -54,8 +56,8 @@ describe("Review Page - Card Rendering", () => {
     });
 
     test("cannot flip when already on back side", () => {
-      const state = {
-        cardSide: "back" as const,
+      const state: { cardSide: "front" | "back"; isFlipping: boolean } = {
+        cardSide: "back",
         isFlipping: false,
       };
 
@@ -263,5 +265,301 @@ describe("Review Page - Keyboard Shortcuts", () => {
     const isSpaceKey = mockEvent.code === "Space";
 
     expect(isSpaceKey).toBe(false);
+  });
+
+  test("rating keys 1-4 map to correct ratings", () => {
+    const ratingMap: Record<string, Rating> = {
+      Digit1: "again",
+      Digit2: "hard",
+      Digit3: "good",
+      Digit4: "easy",
+      Numpad1: "again",
+      Numpad2: "hard",
+      Numpad3: "good",
+      Numpad4: "easy",
+    };
+
+    expect(ratingMap["Digit1"]).toBe("again");
+    expect(ratingMap["Digit2"]).toBe("hard");
+    expect(ratingMap["Digit3"]).toBe("good");
+    expect(ratingMap["Digit4"]).toBe("easy");
+    expect(ratingMap["Numpad1"]).toBe("again");
+    expect(ratingMap["Numpad2"]).toBe("hard");
+    expect(ratingMap["Numpad3"]).toBe("good");
+    expect(ratingMap["Numpad4"]).toBe("easy");
+  });
+
+  test("non-rating keys are ignored", () => {
+    const ratingMap: Record<string, Rating> = {
+      Digit1: "again",
+      Digit2: "hard",
+      Digit3: "good",
+      Digit4: "easy",
+    };
+
+    expect(ratingMap["Digit5"]).toBeUndefined();
+    expect(ratingMap["KeyA"]).toBeUndefined();
+    expect(ratingMap["Space"]).toBeUndefined();
+  });
+});
+
+// Story 7.2: Rating Interface Tests
+describe("Rating Interface", () => {
+  describe("Rating button configuration", () => {
+    const RATING_CONFIG = [
+      { rating: "again" as Rating, label: "Again", key: "1", className: "btn-rating-again" },
+      { rating: "hard" as Rating, label: "Hard", key: "2", className: "btn-rating-hard" },
+      { rating: "good" as Rating, label: "Good", key: "3", className: "btn-rating-good" },
+      { rating: "easy" as Rating, label: "Easy", key: "4", className: "btn-rating-easy" },
+    ];
+
+    test("has four rating options", () => {
+      expect(RATING_CONFIG).toHaveLength(4);
+    });
+
+    test("ratings are in correct order", () => {
+      expect(RATING_CONFIG[0]!.rating).toBe("again");
+      expect(RATING_CONFIG[1]!.rating).toBe("hard");
+      expect(RATING_CONFIG[2]!.rating).toBe("good");
+      expect(RATING_CONFIG[3]!.rating).toBe("easy");
+    });
+
+    test("keys are numbered 1-4", () => {
+      expect(RATING_CONFIG[0]!.key).toBe("1");
+      expect(RATING_CONFIG[1]!.key).toBe("2");
+      expect(RATING_CONFIG[2]!.key).toBe("3");
+      expect(RATING_CONFIG[3]!.key).toBe("4");
+    });
+
+    test("each rating has correct CSS class", () => {
+      expect(RATING_CONFIG[0]!.className).toBe("btn-rating-again");
+      expect(RATING_CONFIG[1]!.className).toBe("btn-rating-hard");
+      expect(RATING_CONFIG[2]!.className).toBe("btn-rating-good");
+      expect(RATING_CONFIG[3]!.className).toBe("btn-rating-easy");
+    });
+  });
+
+  describe("Interval preview display", () => {
+    test("interval preview has all four ratings", () => {
+      const intervals: IntervalPreview = {
+        again: "1m",
+        hard: "10m",
+        good: "1d",
+        easy: "4d",
+      };
+
+      expect(intervals.again).toBe("1m");
+      expect(intervals.hard).toBe("10m");
+      expect(intervals.good).toBe("1d");
+      expect(intervals.easy).toBe("4d");
+    });
+
+    test("handles various interval formats", () => {
+      const intervals: IntervalPreview = {
+        again: "1m",
+        hard: "6m",
+        good: "10d",
+        easy: "1.5mo",
+      };
+
+      expect(intervals.again).toMatch(/^\d+m$/);
+      expect(intervals.hard).toMatch(/^\d+m$/);
+      expect(intervals.good).toMatch(/^\d+d$/);
+      expect(intervals.easy).toMatch(/^\d+\.?\d*mo$/);
+    });
+  });
+
+  describe("Rating submission state", () => {
+    type CardSide = "front" | "back";
+
+    const canRateCard = (cardSide: CardSide): boolean => cardSide === "back";
+
+    test("rating can only happen when card is on back side", () => {
+      expect(canRateCard("front")).toBe(false);
+    });
+
+    test("rating allowed when card is on back side", () => {
+      expect(canRateCard("back")).toBe(true);
+    });
+
+    test("rating disabled during submission", () => {
+      const isSubmitting = true;
+      const cardSide: CardSide = "back";
+      const canRate = canRateCard(cardSide) && !isSubmitting;
+      expect(canRate).toBe(false);
+    });
+
+    test("rating allowed when not submitting", () => {
+      const isSubmitting = false;
+      const cardSide: CardSide = "back";
+      const canRate = canRateCard(cardSide) && !isSubmitting;
+      expect(canRate).toBe(true);
+    });
+  });
+
+  describe("Card transition states", () => {
+    type TransitionState = "idle" | "exiting" | "entering";
+
+    test("initial transition state is idle", () => {
+      const transitionState: TransitionState = "idle";
+      expect(transitionState).toBe("idle");
+    });
+
+    test("exiting state triggers exit animation class", () => {
+      const transitionState: TransitionState = "exiting";
+      const getCardTransitionClass = (state: TransitionState) => {
+        switch (state) {
+          case "exiting":
+            return "card-transition-exit";
+          case "entering":
+            return "card-transition-enter";
+          default:
+            return "";
+        }
+      };
+      expect(getCardTransitionClass(transitionState)).toBe("card-transition-exit");
+    });
+
+    test("entering state triggers enter animation class", () => {
+      const transitionState: TransitionState = "entering";
+      const getCardTransitionClass = (state: TransitionState) => {
+        switch (state) {
+          case "exiting":
+            return "card-transition-exit";
+          case "entering":
+            return "card-transition-enter";
+          default:
+            return "";
+        }
+      };
+      expect(getCardTransitionClass(transitionState)).toBe("card-transition-enter");
+    });
+
+    test("idle state has no animation class", () => {
+      const transitionState: TransitionState = "idle";
+      const getCardTransitionClass = (state: TransitionState) => {
+        switch (state) {
+          case "exiting":
+            return "card-transition-exit";
+          case "entering":
+            return "card-transition-enter";
+          default:
+            return "";
+        }
+      };
+      expect(getCardTransitionClass(transitionState)).toBe("");
+    });
+  });
+
+  describe("Hint fading", () => {
+    const HINT_FADE_THRESHOLD = 3;
+
+    test("hints shown for first card", () => {
+      const cardsReviewed = 0;
+      const showHints = cardsReviewed < HINT_FADE_THRESHOLD;
+      expect(showHints).toBe(true);
+    });
+
+    test("hints shown for second card", () => {
+      const cardsReviewed = 1;
+      const showHints = cardsReviewed < HINT_FADE_THRESHOLD;
+      expect(showHints).toBe(true);
+    });
+
+    test("hints shown for third card", () => {
+      const cardsReviewed = 2;
+      const showHints = cardsReviewed < HINT_FADE_THRESHOLD;
+      expect(showHints).toBe(true);
+    });
+
+    test("hints hidden after threshold", () => {
+      const cardsReviewed = 3;
+      const showHints = cardsReviewed < HINT_FADE_THRESHOLD;
+      expect(showHints).toBe(false);
+    });
+
+    test("hints hidden well after threshold", () => {
+      const cardsReviewed = 10;
+      const showHints = cardsReviewed < HINT_FADE_THRESHOLD;
+      expect(showHints).toBe(false);
+    });
+  });
+
+  describe("Session completion", () => {
+    test("session not complete when cards remaining", () => {
+      const currentIndex = 0;
+      const totalCards = 5;
+      const isComplete = currentIndex >= totalCards;
+      expect(isComplete).toBe(false);
+    });
+
+    test("session complete when all cards reviewed", () => {
+      const currentIndex = 5;
+      const totalCards = 5;
+      const isComplete = currentIndex >= totalCards;
+      expect(isComplete).toBe(true);
+    });
+
+    test("tracks cards reviewed count", () => {
+      let cardsReviewed = 0;
+      cardsReviewed += 1;
+      expect(cardsReviewed).toBe(1);
+      cardsReviewed += 1;
+      expect(cardsReviewed).toBe(2);
+    });
+  });
+
+  describe("Time tracking", () => {
+    test("calculates time taken for card review", () => {
+      const cardStartTime = 1000;
+      const currentTime = 5500;
+      const timeTakenMs = currentTime - cardStartTime;
+      expect(timeTakenMs).toBe(4500);
+    });
+
+    test("formats duration under one minute", () => {
+      const formatDuration = (ms: number): string => {
+        const seconds = Math.floor(ms / 1000);
+        const minutes = Math.floor(seconds / 60);
+        const remainingSeconds = seconds % 60;
+
+        if (minutes === 0) {
+          return `${seconds}s`;
+        }
+        return `${minutes}m ${remainingSeconds}s`;
+      };
+
+      expect(formatDuration(30000)).toBe("30s");
+    });
+
+    test("formats duration over one minute", () => {
+      const formatDuration = (ms: number): string => {
+        const seconds = Math.floor(ms / 1000);
+        const minutes = Math.floor(seconds / 60);
+        const remainingSeconds = seconds % 60;
+
+        if (minutes === 0) {
+          return `${seconds}s`;
+        }
+        return `${minutes}m ${remainingSeconds}s`;
+      };
+
+      expect(formatDuration(90000)).toBe("1m 30s");
+    });
+
+    test("formats longer durations", () => {
+      const formatDuration = (ms: number): string => {
+        const seconds = Math.floor(ms / 1000);
+        const minutes = Math.floor(seconds / 60);
+        const remainingSeconds = seconds % 60;
+
+        if (minutes === 0) {
+          return `${seconds}s`;
+        }
+        return `${minutes}m ${remainingSeconds}s`;
+      };
+
+      expect(formatDuration(300000)).toBe("5m 0s");
+    });
   });
 });

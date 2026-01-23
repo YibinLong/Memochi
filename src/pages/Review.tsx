@@ -1,5 +1,6 @@
 // Review Session Page
 // Implements Story 7.1: Card Display
+// Implements Story 7.2: Rating Interface
 
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
@@ -7,12 +8,19 @@ import { invoke } from "@tauri-apps/api/core";
 import type {
   DueCardsResponse,
   ReviewWithContentResponse,
+  Rating,
+  CardWithContent,
+  SubmitReviewRequest,
 } from "../types";
 import { useDeckStore } from "../stores/deckStore";
 import { processMediaInHtml } from "../utils/mediaLoader";
+import { RatingButtonBar } from "../components/RatingButtonBar";
 
 // Card state types
 type CardSide = "front" | "back";
+
+// Transition state for card animations
+type TransitionState = "idle" | "exiting" | "entering";
 
 interface ReviewState {
   cards: ReviewWithContentResponse[];
@@ -23,7 +31,13 @@ interface ReviewState {
   isLoading: boolean;
   error: string | null;
   startTime: number | null;
+  isSubmitting: boolean;
+  transitionState: TransitionState;
+  cardsReviewed: number; // Track how many cards have been reviewed for hint fading
 }
+
+// Number of cards after which to hide keyboard hints
+const HINT_FADE_THRESHOLD = 3;
 
 export function Review() {
   const { deckId } = useParams<{ deckId: string }>();
@@ -40,6 +54,9 @@ export function Review() {
     isLoading: true,
     error: null,
     startTime: null,
+    isSubmitting: false,
+    transitionState: "idle",
+    cardsReviewed: 0,
   });
 
   // Processed content with media embedded as data URLs
@@ -127,27 +144,124 @@ export function Review() {
     }
   }, [state.cardSide, state.isFlipping, currentCard]);
 
+  // Handle rating submission
+  const submitRating = useCallback(
+    async (rating: Rating) => {
+      if (!currentCard || state.isSubmitting || state.cardSide !== "back") {
+        return;
+      }
+
+      setState((s) => ({ ...s, isSubmitting: true }));
+
+      // Calculate time taken for this card
+      const timeTakenMs = Date.now() - cardStartTimeRef.current;
+
+      try {
+        // Submit the review to the backend
+        await invoke<CardWithContent>("submit_review", {
+          request: {
+            cardId: currentCard.card.card.id,
+            rating,
+            timeTakenMs,
+          } as SubmitReviewRequest,
+        });
+
+        // Start exit animation
+        setState((s) => ({ ...s, transitionState: "exiting" }));
+
+        // Wait for exit animation, then move to next card
+        setTimeout(() => {
+          const nextIndex = state.currentIndex + 1;
+          const cardsReviewed = state.cardsReviewed + 1;
+
+          if (nextIndex >= state.cards.length) {
+            // All cards reviewed - navigate to completion
+            setState((s) => ({
+              ...s,
+              currentIndex: nextIndex,
+              isSubmitting: false,
+              transitionState: "idle",
+              cardsReviewed,
+            }));
+          } else {
+            // Move to next card with enter animation
+            setState((s) => ({
+              ...s,
+              currentIndex: nextIndex,
+              cardSide: "front",
+              isSubmitting: false,
+              transitionState: "entering",
+              cardsReviewed,
+            }));
+
+            // Reset card start time for next card
+            cardStartTimeRef.current = Date.now();
+
+            // End enter animation after a short delay
+            setTimeout(() => {
+              setState((s) => ({ ...s, transitionState: "idle" }));
+            }, 200);
+          }
+        }, 150); // Exit animation duration
+      } catch (error) {
+        const errorMessage =
+          error instanceof Error ? error.message : String(error);
+        setState((s) => ({
+          ...s,
+          error: `Failed to submit review: ${errorMessage}`,
+          isSubmitting: false,
+          transitionState: "idle",
+        }));
+      }
+    },
+    [currentCard, state.isSubmitting, state.cardSide, state.currentIndex, state.cards.length, state.cardsReviewed]
+  );
+
   // Handle keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Ignore if loading or no cards
-      if (state.isLoading || !currentCard) return;
+      // Ignore if loading, submitting, or no cards
+      if (state.isLoading || state.isSubmitting || !currentCard) return;
 
       // Space to flip card
       if (e.code === "Space" && state.cardSide === "front") {
         e.preventDefault();
         flipCard();
+        return;
+      }
+
+      // 1-4 keys for ratings (only when card is flipped)
+      if (state.cardSide === "back") {
+        const ratingMap: Record<string, Rating> = {
+          Digit1: "again",
+          Digit2: "hard",
+          Digit3: "good",
+          Digit4: "easy",
+          Numpad1: "again",
+          Numpad2: "hard",
+          Numpad3: "good",
+          Numpad4: "easy",
+        };
+
+        const rating = ratingMap[e.code];
+        if (rating) {
+          e.preventDefault();
+          submitRating(rating);
+        }
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [state.isLoading, state.cardSide, currentCard, flipCard]);
+  }, [state.isLoading, state.isSubmitting, state.cardSide, currentCard, flipCard, submitRating]);
 
   // Go back to dashboard
   const goBack = useCallback(() => {
     navigate("/");
   }, [navigate]);
+
+  // Determine if hints should be shown
+  const showHints = state.cardsReviewed < HINT_FADE_THRESHOLD;
 
   // Render loading state
   if (state.isLoading) {
@@ -197,8 +311,9 @@ export function Review() {
     );
   }
 
-  // Render empty state (no due cards)
-  if (state.cards.length === 0) {
+  // Render empty state (no due cards) or session complete
+  if (state.cards.length === 0 || state.currentIndex >= state.cards.length) {
+    const isComplete = state.cardsReviewed > 0;
     return (
       <div className="min-h-screen bg-[var(--bg-primary)] flex items-center justify-center">
         <div className="text-center max-w-md">
@@ -218,13 +333,21 @@ export function Review() {
             </svg>
           </div>
           <h2 className="text-display-md text-[var(--text-primary)] mb-2">
-            All Done!
+            {isComplete ? "Session Complete!" : "All Done!"}
           </h2>
-          <p className="text-body-lg text-[var(--text-secondary)] mb-6">
-            {deckName
+          <p className="text-body-lg text-[var(--text-secondary)] mb-2">
+            {isComplete
+              ? `You reviewed ${state.cardsReviewed} card${state.cardsReviewed !== 1 ? "s" : ""}.`
+              : deckName
               ? `No cards due for "${deckName}" right now.`
               : "No cards due right now."}
           </p>
+          {isComplete && state.startTime && (
+            <p className="text-body text-[var(--text-tertiary)] mb-6">
+              Time: {formatDuration(Date.now() - state.startTime)}
+            </p>
+          )}
+          {!isComplete && <div className="mb-6" />}
           <button onClick={goBack} className="btn-primary">
             Back to Dashboard
           </button>
@@ -237,6 +360,18 @@ export function Review() {
   const progress = state.totalDue > 0
     ? ((state.currentIndex) / state.totalDue) * 100
     : 0;
+
+  // Determine card transition class
+  const getCardTransitionClass = () => {
+    switch (state.transitionState) {
+      case "exiting":
+        return "card-transition-exit";
+      case "entering":
+        return "card-transition-enter";
+      default:
+        return "";
+    }
+  };
 
   return (
     <div className="review-session min-h-screen bg-[var(--bg-primary)] flex flex-col items-center justify-center p-[var(--space-8)]">
@@ -280,7 +415,7 @@ export function Review() {
       <div className="review-card-area flex-1 flex items-center justify-center w-full max-w-[640px] pt-20">
         {/* Card Container with 3D perspective */}
         <div
-          className="card-container w-full cursor-pointer"
+          className={`card-container w-full ${state.cardSide === "front" ? "cursor-pointer" : ""} ${getCardTransitionClass()}`}
           onClick={state.cardSide === "front" ? flipCard : undefined}
           style={{ perspective: "1000px" }}
         >
@@ -329,32 +464,59 @@ export function Review() {
         </div>
       </div>
 
-      {/* Actions / Hints */}
-      <div className="review-actions p-[var(--space-6)]">
+      {/* Actions / Rating Buttons */}
+      <div className="review-actions p-[var(--space-6)] min-h-[120px]">
         {state.cardSide === "front" ? (
           <div className="text-center">
-            <div className="shortcut-hint flex items-center justify-center gap-[var(--space-2)] text-[0.75rem] text-[var(--text-tertiary)]">
-              <span>Press</span>
-              <kbd className="kbd">Space</kbd>
-              <span>to flip card</span>
-            </div>
+            {showHints && (
+              <div className="shortcut-hint flex items-center justify-center gap-[var(--space-2)] text-[0.75rem] text-[var(--text-tertiary)]">
+                <span>Press</span>
+                <kbd className="kbd">Space</kbd>
+                <span>to flip card</span>
+              </div>
+            )}
+            {!showHints && (
+              <button
+                onClick={flipCard}
+                className="btn-secondary px-8 py-3"
+              >
+                Show Answer
+              </button>
+            )}
           </div>
-        ) : (
+        ) : currentCard ? (
           <div className="text-center">
-            <p className="text-body text-[var(--text-secondary)] mb-2">
-              Rating buttons coming in Story 7.2
-            </p>
-            <div className="shortcut-hint flex items-center justify-center gap-[var(--space-2)] text-[0.75rem] text-[var(--text-tertiary)]">
-              <span>Press</span>
-              <kbd className="kbd">1</kbd>
-              <kbd className="kbd">2</kbd>
-              <kbd className="kbd">3</kbd>
-              <kbd className="kbd">4</kbd>
-              <span>to rate</span>
-            </div>
+            <RatingButtonBar
+              intervals={currentCard.intervals}
+              onRate={submitRating}
+              disabled={state.isSubmitting}
+              showHints={showHints}
+            />
+            {showHints && (
+              <div className="shortcut-hint flex items-center justify-center gap-[var(--space-2)] text-[0.75rem] text-[var(--text-tertiary)] mt-[var(--space-4)]">
+                <span>Press</span>
+                <kbd className="kbd">1</kbd>
+                <kbd className="kbd">2</kbd>
+                <kbd className="kbd">3</kbd>
+                <kbd className="kbd">4</kbd>
+                <span>to rate</span>
+              </div>
+            )}
           </div>
-        )}
+        ) : null}
       </div>
     </div>
   );
+}
+
+// Helper function to format duration
+function formatDuration(ms: number): string {
+  const seconds = Math.floor(ms / 1000);
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = seconds % 60;
+
+  if (minutes === 0) {
+    return `${seconds}s`;
+  }
+  return `${minutes}m ${remainingSeconds}s`;
 }

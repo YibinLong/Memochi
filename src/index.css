@@ -608,6 +608,40 @@ body {
 }
 
 /* ============================================================================
+   Card Transition Animations
+   ============================================================================ */
+
+.card-transition-exit {
+  animation: card-slide-out var(--duration-fast) var(--ease-out) forwards;
+}
+
+.card-transition-enter {
+  animation: card-fade-in var(--duration-normal) var(--ease-out) forwards;
+}
+
+@keyframes card-slide-out {
+  0% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-30px) scale(0.95);
+  }
+}
+
+@keyframes card-fade-in {
+  0% {
+    opacity: 0;
+    transform: translateX(30px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+/* ============================================================================
    Accessibility - Reduced Motion
    ============================================================================ */
 
