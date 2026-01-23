@@ -683,14 +683,14 @@ describe("Review Progress", () => {
 
     test("shows empty state when no cards reviewed", () => {
       const cardsReviewed = 0;
-      const cardsLength = 0;
+      // cardsLength would be 0 in this scenario
 
       const isComplete = cardsReviewed > 0;
       expect(isComplete).toBe(false);
     });
 
     test("formats session summary correctly", () => {
-      const cardsReviewed = 15;
+      const cardsReviewed: number = 15;
       const plural = cardsReviewed !== 1 ? "s" : "";
       const message = `You reviewed ${cardsReviewed} card${plural}.`;
       expect(message).toBe("You reviewed 15 cards.");
