@@ -200,19 +200,13 @@ pub fn insert_note(
     // Get the note type to know how many cards to create
     let note_type = get_note_type_by_id(conn, note_type_id)?;
     if let Some(nt) = note_type {
-        // Create a card for each template
+        // Create a card for each template (cards_ai trigger populates FTS on first card insert)
         for (idx, _template) in nt.templates.iter().enumerate() {
             conn.execute(
                 "INSERT INTO cards (note_id, deck_id, template_index) VALUES (?, ?, ?)",
                 params![note_id, deck_id, idx as i32],
             )?;
         }
-
-        // Update FTS (trigger may handle this, but manual insert for initial card creation)
-        conn.execute(
-            "INSERT OR REPLACE INTO cards_fts (note_id, deck_id, fields, tags) VALUES (?, ?, ?, ?)",
-            params![note_id, deck_id, fields_json, tags_json],
-        )?;
     }
 
     Ok(note_id)

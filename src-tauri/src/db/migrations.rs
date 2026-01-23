@@ -43,17 +43,35 @@ fn mark_migration_applied(conn: &Connection, name: &str) -> DbResult<()> {
 
 fn get_migrations() -> Vec<(&'static str, &'static str)> {
     vec![
-        ("001_initial_schema", include_str!("../../../migrations/001_initial_schema.sql")),
+        ("001_initial_schema", include_str!("../../migrations/001_initial_schema.sql")),
+        ("002_note_types", include_str!("../../migrations/002_note_types.sql")),
+        ("003_notes_cards", include_str!("../../migrations/003_notes_cards.sql")),
+        ("004_fts5", include_str!("../../migrations/004_fts5.sql")),
+        ("005_media", include_str!("../../migrations/005_media.sql")),
+        ("006_review_log", include_str!("../../migrations/006_review_log.sql")),
     ]
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::db::connection::create_memory_connection;
 
     #[test]
     fn test_migrations_run_once() {
-        // This test will be implemented once migrations are created
+        // Verify migrations can be applied successfully
+        let conn = rusqlite::Connection::open_in_memory().unwrap();
+        conn.execute_batch("PRAGMA foreign_keys = ON;").unwrap();
+
+        // First run
+        run_migrations(&conn).unwrap();
+
+        // Second run should be idempotent
+        run_migrations(&conn).unwrap();
+
+        // Verify tables exist
+        let count: i64 = conn
+            .query_row("SELECT COUNT(*) FROM _migrations", [], |row| row.get(0))
+            .unwrap();
+        assert_eq!(count, 6); // Should have 6 migrations applied
     }
 }
