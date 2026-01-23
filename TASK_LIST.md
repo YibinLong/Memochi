@@ -276,14 +276,14 @@
 
 | Status | Task | Priority | Dependencies |
 |--------|------|----------|--------------|
-| [ ] | **Task 6.1.1:** Define card states enum (New, Learning, Review, Suspended) | P0 | 1.1.3 |
-| [ ] | **Task 6.1.2:** Implement SM-2 ease factor calculation | P0 | 6.1.1 |
-| [ ] | **Task 6.1.3:** Implement interval calculation based on rating (Again, Hard, Good, Easy) | P0 | 6.1.2 |
-| [ ] | **Task 6.1.4:** Implement learning step progression (1m, 10m graduation) | P0 | 6.1.3 |
-| [ ] | **Task 6.1.5:** Implement lapse handling (reset to learning on "Again" for review cards) | P0 | 6.1.3 |
-| [ ] | **Task 6.1.6:** Calculate next due date based on interval | P0 | 6.1.3 |
-| [ ] | **Task 6.1.7:** Create scheduler module with public API | P0 | 6.1.1-6.1.6 |
-| [ ] | **Task 6.1.8:** Write comprehensive unit tests for scheduling edge cases | P0 | 6.1.7 |
+| [x] | **Task 6.1.1:** Define card states enum (New, Learning, Review, Suspended) | P0 | 1.1.3 |
+| [x] | **Task 6.1.2:** Implement SM-2 ease factor calculation | P0 | 6.1.1 |
+| [x] | **Task 6.1.3:** Implement interval calculation based on rating (Again, Hard, Good, Easy) | P0 | 6.1.2 |
+| [x] | **Task 6.1.4:** Implement learning step progression (1m, 10m graduation) | P0 | 6.1.3 |
+| [x] | **Task 6.1.5:** Implement lapse handling (reset to learning on "Again" for review cards) | P0 | 6.1.3 |
+| [x] | **Task 6.1.6:** Calculate next due date based on interval | P0 | 6.1.3 |
+| [x] | **Task 6.1.7:** Create scheduler module with public API | P0 | 6.1.1-6.1.6 |
+| [x] | **Task 6.1.8:** Write comprehensive unit tests for scheduling edge cases | P0 | 6.1.7 |
 
 **Acceptance:** Scheduling matches expected SM-2 behavior, all edge cases handled.
 
@@ -295,13 +295,13 @@
 
 | Status | Task | Priority | Dependencies |
 |--------|------|----------|--------------|
-| [ ] | **Task 6.2.1:** Query due cards for deck (including subdecks) | P0 | 6.1.7, 5.1.2 |
-| [ ] | **Task 6.2.2:** Order queue: learning cards first, then due cards by due date | P0 | 6.2.1 |
-| [ ] | **Task 6.2.3:** Interleave new cards into queue based on new cards/day setting | P0 | 6.2.2 |
-| [ ] | **Task 6.2.4:** Create review session state manager | P0 | 6.2.1-6.2.3 |
-| [ ] | **Task 6.2.5:** Implement "Again" card re-insertion (back to queue for learning) | P0 | 6.2.4 |
-| [ ] | **Task 6.2.6:** Record review to review_log on each rating | P0 | 6.2.4, 2.3.5 |
-| [ ] | **Task 6.2.7:** Write tests for queue ordering and re-insertion | P0 | 6.2.1-6.2.6 |
+| [x] | **Task 6.2.1:** Query due cards for deck (including subdecks) | P0 | 6.1.7, 5.1.2 |
+| [x] | **Task 6.2.2:** Order queue: learning cards first, then due cards by due date | P0 | 6.2.1 |
+| [x] | **Task 6.2.3:** Interleave new cards into queue based on new cards/day setting | P0 | 6.2.2 |
+| [x] | **Task 6.2.4:** Create review session state manager | P0 | 6.2.1-6.2.3 |
+| [x] | **Task 6.2.5:** Implement "Again" card re-insertion (back to queue for learning) | P0 | 6.2.4 |
+| [x] | **Task 6.2.6:** Record review to review_log on each rating | P0 | 6.2.4, 2.3.5 |
+| [x] | **Task 6.2.7:** Write tests for queue ordering and re-insertion | P0 | 6.2.1-6.2.6 |
 
 **Acceptance:** Cards appear in correct order, "Again" cards reappear, reviews are logged.
 
