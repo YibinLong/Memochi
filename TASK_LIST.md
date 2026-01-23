@@ -217,10 +217,10 @@
 
 | Status | Task | Priority | Dependencies |
 |--------|------|----------|--------------|
-| [ ] | **Task 4.3.1:** Create tag store with hierarchical structure (:: separator) | P0 | 1.2.1 |
-| [ ] | **Task 4.3.2:** Implement tag autocomplete with existing tags | P0 | 4.3.1 |
-| [ ] | **Task 4.3.3:** Create tag management UI (rename, delete, merge) | P1 | 4.3.1 |
-| [ ] | **Task 4.3.4:** Implement bulk tag operations (add/remove tags from multiple notes) | P0 | 4.3.1 |
+| [x] | **Task 4.3.1:** Create tag store with hierarchical structure (:: separator) | P0 | 1.2.1 |
+| [x] | **Task 4.3.2:** Implement tag autocomplete with existing tags | P0 | 4.3.1 |
+| [x] | **Task 4.3.3:** Create tag management UI (rename, delete, merge) | P1 | 4.3.1 |
+| [x] | **Task 4.3.4:** Implement bulk tag operations (add/remove tags from multiple notes) | P0 | 4.3.1 |
 
 **Acceptance:** Tags work hierarchically, autocomplete suggests existing tags.
 
