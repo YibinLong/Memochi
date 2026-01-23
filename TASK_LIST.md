@@ -234,15 +234,15 @@
 
 | Status | Task | Priority | Dependencies |
 |--------|------|----------|--------------|
-| [ ] | **Task 5.1.1:** Create Deck TypeScript types and Zustand store | P0 | 1.2.1 |
-| [ ] | **Task 5.1.2:** Implement deck tree builder from flat list (:: separator parsing) | P0 | 5.1.1 |
-| [ ] | **Task 5.1.3:** Create Tauri commands for deck CRUD | P0 | 2.3.3 |
-| [ ] | **Task 5.1.4:** Implement create deck dialog | P0 | 5.1.1 |
-| [ ] | **Task 5.1.5:** Implement rename deck with child deck updates | P0 | 5.1.3 |
-| [ ] | **Task 5.1.6:** Implement delete deck with card reassignment options | P0 | 5.1.3 |
-| [ ] | **Task 5.1.7:** Implement move cards between decks | P0 | 5.1.3 |
-| [ ] | **Task 5.1.8:** Calculate deck statistics (total cards, due cards, new cards) | P0 | 5.1.3 |
-| [ ] | **Task 5.1.9:** Write unit tests for deck operations | P0 | 5.1.3-5.1.8 |
+| [x] | **Task 5.1.1:** Create Deck TypeScript types and Zustand store | P0 | 1.2.1 |
+| [x] | **Task 5.1.2:** Implement deck tree builder from flat list (:: separator parsing) | P0 | 5.1.1 |
+| [x] | **Task 5.1.3:** Create Tauri commands for deck CRUD | P0 | 2.3.3 |
+| [x] | **Task 5.1.4:** Implement create deck dialog | P0 | 5.1.1 |
+| [x] | **Task 5.1.5:** Implement rename deck with child deck updates | P0 | 5.1.3 |
+| [x] | **Task 5.1.6:** Implement delete deck with card reassignment options | P0 | 5.1.3 |
+| [x] | **Task 5.1.7:** Implement move cards between decks | P0 | 5.1.3 |
+| [x] | **Task 5.1.8:** Calculate deck statistics (total cards, due cards, new cards) | P0 | 5.1.3 |
+| [x] | **Task 5.1.9:** Write unit tests for deck operations | P0 | 5.1.3-5.1.8 |
 
 **Acceptance:** Decks support nesting, statistics are accurate, operations cascade correctly.
 
