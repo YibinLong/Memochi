@@ -406,16 +406,16 @@
 
 | Status | Task | Priority | Dependencies |
 |--------|------|----------|--------------|
-| [ ] | **Task 8.2.1:** Create search input with debounced query (150ms) | P0 | 8.1.1 |
-| [ ] | **Task 8.2.2:** Connect search to FTS5 backend | P0 | 8.2.1, 2.2.1 |
-| [ ] | **Task 8.2.3:** Display search results in card list | P0 | 8.2.2, 8.1.4 |
-| [ ] | **Task 8.2.4:** Create deck filter with checkbox tree | P0 | 8.1.2, 5.1.2 |
-| [ ] | **Task 8.2.5:** Create card state filter (Due, New, Suspended, Learning) | P0 | 8.1.2 |
-| [ ] | **Task 8.2.6:** Create tag filter with checkbox list | P0 | 8.1.2, 4.3.1 |
-| [ ] | **Task 8.2.7:** Display active filters as removable pills | P0 | 8.2.4-8.2.6 |
-| [ ] | **Task 8.2.8:** Implement advanced search syntax (deck:, tag:, is:due, is:new) | P1 | 8.2.2 |
-| [ ] | **Task 8.2.9:** Show search syntax hints on input focus | P1 | 8.2.8 |
-| [ ] | **Task 8.2.10:** Implement Cmd+F keyboard shortcut to focus search | P0 | 8.2.1 |
+| [x] | **Task 8.2.1:** Create search input with debounced query (150ms) | P0 | 8.1.1 |
+| [x] | **Task 8.2.2:** Connect search to FTS5 backend | P0 | 8.2.1, 2.2.1 |
+| [x] | **Task 8.2.3:** Display search results in card list | P0 | 8.2.2, 8.1.4 |
+| [x] | **Task 8.2.4:** Create deck filter with checkbox tree | P0 | 8.1.2, 5.1.2 |
+| [x] | **Task 8.2.5:** Create card state filter (Due, New, Suspended, Learning) | P0 | 8.1.2 |
+| [x] | **Task 8.2.6:** Create tag filter with checkbox list | P0 | 8.1.2, 4.3.1 |
+| [x] | **Task 8.2.7:** Display active filters as removable pills | P0 | 8.2.4-8.2.6 |
+| [x] | **Task 8.2.8:** Implement advanced search syntax (deck:, tag:, is:due, is:new) | P1 | 8.2.2 |
+| [x] | **Task 8.2.9:** Show search syntax hints on input focus | P1 | 8.2.8 |
+| [x] | **Task 8.2.10:** Implement Cmd+F keyboard shortcut to focus search | P0 | 8.2.1 |
 
 **Acceptance:** Search and filters work together, results update live.
 
