@@ -504,16 +504,16 @@
 
 | Status | Task | Priority | Dependencies |
 |--------|------|----------|--------------|
-| [ ] | **Task 9.2.1:** Create Statistics page layout with card grid | P0 | 1.1.6 |
-| [ ] | **Task 9.2.2:** Create stat card component (label, value, trend) | P0 | 9.2.1 |
-| [ ] | **Task 9.2.3:** Display today's review count stat card | P0 | 9.2.2, 9.1.2 |
-| [ ] | **Task 9.2.4:** Display streak stat card | P1 | 9.2.2, 9.1.8 |
-| [ ] | **Task 9.2.5:** Display retention rate with circular progress | P0 | 9.2.2, 9.1.6 |
-| [ ] | **Task 9.2.6:** Create review heatmap component (GitHub-style, 52 weeks) | P1 | 9.2.1, 9.1.2 |
-| [ ] | **Task 9.2.7:** Create forecast bar chart (next 14 days) | P0 | 9.2.1, 9.1.5 |
-| [ ] | **Task 9.2.8:** Create card distribution horizontal stacked bar | P0 | 9.2.1, 9.1.4 |
-| [ ] | **Task 9.2.9:** Create interval distribution histogram | P1 | 9.2.1, 9.1.1 |
-| [ ] | **Task 9.2.10:** Use monospace font for all numbers | P0 | 9.2.2-9.2.9 |
+| [x] | **Task 9.2.1:** Create Statistics page layout with card grid | P0 | 1.1.6 |
+| [x] | **Task 9.2.2:** Create stat card component (label, value, trend) | P0 | 9.2.1 |
+| [x] | **Task 9.2.3:** Display today's review count stat card | P0 | 9.2.2, 9.1.2 |
+| [x] | **Task 9.2.4:** Display streak stat card | P1 | 9.2.2, 9.1.8 |
+| [x] | **Task 9.2.5:** Display retention rate with circular progress | P0 | 9.2.2, 9.1.6 |
+| [x] | **Task 9.2.6:** Create review heatmap component (GitHub-style, 52 weeks) | P1 | 9.2.1, 9.1.2 |
+| [x] | **Task 9.2.7:** Create forecast bar chart (next 14 days) | P0 | 9.2.1, 9.1.5 |
+| [x] | **Task 9.2.8:** Create card distribution horizontal stacked bar | P0 | 9.2.1, 9.1.4 |
+| [x] | **Task 9.2.9:** Create interval distribution histogram | P1 | 9.2.1, 9.1.1 |
+| [x] | **Task 9.2.10:** Use monospace font for all numbers | P0 | 9.2.2-9.2.9 |
 
 **Acceptance:** Statistics dashboard displays accurate data with clean visualizations.
 

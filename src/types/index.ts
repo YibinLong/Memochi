@@ -397,3 +397,79 @@ export interface BulkDeleteRequest {
 export interface BulkResetRequest {
   cardIds: number[];
 }
+
+// ============================================================================
+// Extended Statistics (Story 9.1/9.2)
+// ============================================================================
+
+export interface DailyReviewStats {
+  date: string; // YYYY-MM-DD format
+  reviewCount: number;
+  timeSpentMs: number;
+  cardsStudied: number; // Unique cards
+  newCards: number; // Cards reviewed for the first time
+  againCount: number;
+  hardCount: number;
+  goodCount: number;
+  easyCount: number;
+}
+
+export interface CardStateDistribution {
+  newCount: number;
+  learningCount: number;
+  youngCount: number; // Review cards with interval < 21 days
+  matureCount: number; // Review cards with interval >= 21 days
+  suspendedCount: number;
+}
+
+export interface ForecastDay {
+  date: string; // YYYY-MM-DD format
+  dueCount: number;
+  cumulativeCount: number; // Running total if reviews missed
+}
+
+export interface AnswerAccuracy {
+  totalReviews: number;
+  againCount: number;
+  hardCount: number;
+  goodCount: number;
+  easyCount: number;
+  againPercent: number;
+  hardPercent: number;
+  goodPercent: number;
+  easyPercent: number;
+}
+
+export interface StudyStreak {
+  currentStreak: number;
+  longestStreak: number;
+  lastStudyDate?: string; // YYYY-MM-DD format
+  totalStudyDays: number;
+}
+
+export interface RetentionStats {
+  totalReviewCards: number;
+  cardsNotLapsed: number;
+  retentionRate: number; // Percentage (0-100)
+  totalLapses: number;
+}
+
+export interface IntervalBucket {
+  minDays: number;
+  maxDays: number;
+  label: string;
+  count: number;
+}
+
+export interface ComprehensiveStats {
+  basic: Stats;
+  dailyReviews: DailyReviewStats[];
+  cardDistribution: CardStateDistribution;
+  forecast: ForecastDay[];
+  answerAccuracy: AnswerAccuracy;
+  streak: StudyStreak;
+  retention: RetentionStats;
+  intervalDistribution: IntervalBucket[];
+  averageTimePerCardMs: number;
+  totalTimeStudiedMs: number;
+}
