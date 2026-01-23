@@ -1,6 +1,6 @@
-# Logs
-logs
+# Logs (but keep logs/ directory for agent logs)
 *.log
+!logs/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
