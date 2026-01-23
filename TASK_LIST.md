@@ -463,13 +463,13 @@
 
 | Status | Task | Priority | Dependencies |
 |--------|------|----------|--------------|
-| [ ] | **Task 8.5.1:** Create bulk action toolbar (appears when cards selected) | P0 | 8.3.5 |
-| [ ] | **Task 8.5.2:** Display selection count in toolbar | P0 | 8.5.1 |
-| [ ] | **Task 8.5.3:** Implement bulk move to deck action | P0 | 8.5.1, 5.1.7 |
-| [ ] | **Task 8.5.4:** Implement bulk add/remove tags action | P0 | 8.5.1, 4.3.4 |
-| [ ] | **Task 8.5.5:** Implement bulk suspend/unsuspend action | P0 | 8.5.1 |
-| [ ] | **Task 8.5.6:** Implement bulk delete with confirmation | P0 | 8.5.1 |
-| [ ] | **Task 8.5.7:** Show keyboard shortcuts in toolbar buttons | P1 | 8.5.1 |
+| [x] | **Task 8.5.1:** Create bulk action toolbar (appears when cards selected) | P0 | 8.3.5 |
+| [x] | **Task 8.5.2:** Display selection count in toolbar | P0 | 8.5.1 |
+| [x] | **Task 8.5.3:** Implement bulk move to deck action | P0 | 8.5.1, 5.1.7 |
+| [x] | **Task 8.5.4:** Implement bulk add/remove tags action | P0 | 8.5.1, 4.3.4 |
+| [x] | **Task 8.5.5:** Implement bulk suspend/unsuspend action | P0 | 8.5.1 |
+| [x] | **Task 8.5.6:** Implement bulk delete with confirmation | P0 | 8.5.1 |
+| [x] | **Task 8.5.7:** Show keyboard shortcuts in toolbar buttons | P1 | 8.5.1 |
 
 **Acceptance:** Users can perform bulk operations on multiple selected cards.
 
