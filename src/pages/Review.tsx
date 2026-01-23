@@ -14,12 +14,14 @@ import type {
   CardWithContent,
   SubmitReviewRequest,
   UndoReviewResponse,
+  MilestoneCheckResult,
 } from "../types";
 import { useDeckStore } from "../stores/deckStore";
 import { processMediaInHtml } from "../utils/mediaLoader";
 import { RatingButtonBar } from "../components/RatingButtonBar";
 import { LegacyToast as Toast } from "../components/Toast";
 import { ThemeToggle } from "../components/ThemeToggle";
+import { MilestoneCelebration } from "../components/MilestoneCelebration";
 
 // Card state types
 type CardSide = "front" | "back";
@@ -99,6 +101,9 @@ export function Review() {
     type: "success",
   });
 
+  // Milestone celebration state
+  const [celebratingMilestone, setCelebratingMilestone] = useState<number | null>(null);
+
   // Show toast notification
   const showToast = useCallback(
     (message: string, type: "success" | "info" | "error" = "success") => {
@@ -110,6 +115,18 @@ export function Review() {
   // Hide toast notification
   const hideToast = useCallback(() => {
     setToast((t) => ({ ...t, isVisible: false }));
+  }, []);
+
+  // Check for milestone after review
+  const checkMilestone = useCallback(async () => {
+    try {
+      const result = await invoke<MilestoneCheckResult>("check_milestone");
+      if (result.newMilestone !== null) {
+        setCelebratingMilestone(result.newMilestone);
+      }
+    } catch {
+      // Silently fail - milestone notification is not critical
+    }
   }, []);
 
   // Progress bar fade state
@@ -252,6 +269,9 @@ export function Review() {
           } as SubmitReviewRequest,
         });
 
+        // Check for milestone after successful review
+        checkMilestone();
+
         // Start exit animation
         setState((s) => ({ ...s, transitionState: "exiting" }));
 
@@ -310,7 +330,7 @@ export function Review() {
         }));
       }
     },
-    [currentCard, state.isSubmitting, state.cardSide, state.currentIndex, state.cards.length, state.cardsReviewed, state.ratingCounts, resetProgressFade]
+    [currentCard, state.isSubmitting, state.cardSide, state.currentIndex, state.cards.length, state.cardsReviewed, state.ratingCounts, resetProgressFade, checkMilestone]
   );
 
   // Handle undo - restore the last reviewed card
@@ -819,6 +839,14 @@ export function Review() {
         onClose={hideToast}
         type={toast.type}
       />
+
+      {/* Milestone Celebration */}
+      {celebratingMilestone !== null && (
+        <MilestoneCelebration
+          milestone={celebratingMilestone}
+          onClose={() => setCelebratingMilestone(null)}
+        />
+      )}
     </div>
   );
 }

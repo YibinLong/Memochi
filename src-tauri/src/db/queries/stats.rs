@@ -7,7 +7,8 @@ use std::collections::HashMap;
 use crate::db::connection::DbResult;
 use crate::db::models::{
     AnswerAccuracy, CardStateDistribution, ComprehensiveStats, DailyReviewStats,
-    ForecastDay, IntervalBucket, RetentionStats, Stats, StudyStreak,
+    ForecastDay, IntervalBucket, MilestoneCheckResult, MilestoneType, RetentionStats,
+    Stats, StudyMilestone, StudyStreak,
 };
 
 /// Get daily review statistics for a date range
@@ -509,6 +510,133 @@ pub fn get_comprehensive_stats(
     })
 }
 
+// ============================================================================
+// Milestone Functions (Story 11.4)
+// ============================================================================
+
+/// Define the streak milestones we celebrate
+const STREAK_MILESTONES: &[i32] = &[7, 14, 30, 50, 100, 150, 200, 365, 500, 1000];
+
+/// Check if a streak value is a milestone
+fn is_streak_milestone(streak: i32) -> bool {
+    STREAK_MILESTONES.contains(&streak)
+}
+
+/// Check if a milestone has already been achieved
+pub fn is_milestone_achieved(
+    conn: &Connection,
+    milestone_type: MilestoneType,
+    milestone_value: i32,
+) -> DbResult<bool> {
+    let count: i32 = conn.query_row(
+        "SELECT COUNT(*) FROM study_milestones WHERE milestone_type = ? AND milestone_value = ?",
+        params![milestone_type.as_str(), milestone_value],
+        |row| row.get(0),
+    )?;
+    Ok(count > 0)
+}
+
+/// Record a milestone as achieved
+pub fn record_milestone(
+    conn: &Connection,
+    milestone_type: MilestoneType,
+    milestone_value: i32,
+) -> DbResult<StudyMilestone> {
+    conn.execute(
+        "INSERT OR IGNORE INTO study_milestones (milestone_type, milestone_value) VALUES (?, ?)",
+        params![milestone_type.as_str(), milestone_value],
+    )?;
+
+    let milestone = conn.query_row(
+        "SELECT id, milestone_type, milestone_value, achieved_at FROM study_milestones
+         WHERE milestone_type = ? AND milestone_value = ?",
+        params![milestone_type.as_str(), milestone_value],
+        |row| {
+            Ok(StudyMilestone {
+                id: row.get(0)?,
+                milestone_type,
+                milestone_value: row.get(2)?,
+                achieved_at: row.get(3)?,
+            })
+        },
+    )?;
+
+    Ok(milestone)
+}
+
+/// Get all achieved milestones
+pub fn get_achieved_milestones(conn: &Connection) -> DbResult<Vec<StudyMilestone>> {
+    let mut stmt = conn.prepare(
+        "SELECT id, milestone_type, milestone_value, achieved_at FROM study_milestones ORDER BY achieved_at DESC",
+    )?;
+
+    let milestones = stmt
+        .query_map([], |row| {
+            let type_str: String = row.get(1)?;
+            let milestone_type = MilestoneType::from_str(&type_str).unwrap_or(MilestoneType::Streak);
+            Ok(StudyMilestone {
+                id: row.get(0)?,
+                milestone_type,
+                milestone_value: row.get(2)?,
+                achieved_at: row.get(3)?,
+            })
+        })?
+        .collect::<Result<Vec<_>, _>>()?;
+
+    Ok(milestones)
+}
+
+/// Check if today is the first review day (no previous reviews today)
+fn is_first_review_today(conn: &Connection) -> DbResult<bool> {
+    let today = Utc::now().date_naive().format("%Y-%m-%d").to_string();
+    let count: i32 = conn.query_row(
+        "SELECT COUNT(*) FROM review_log WHERE date(reviewed_at) = ?",
+        [&today],
+        |row| row.get(0),
+    )?;
+    // If count is 1, this is the first review (the one just submitted)
+    // If count is 0, no reviews yet (should not happen as we call this after a review)
+    Ok(count <= 1)
+}
+
+/// Check for new milestones after a review
+/// This should be called after a review is submitted
+pub fn check_milestone_after_review(conn: &Connection) -> DbResult<MilestoneCheckResult> {
+    let streak = get_study_streak(conn)?;
+    let is_new_day = is_first_review_today(conn)?;
+
+    // Only check for milestones if this is a new day of studying
+    // (we don't want to re-trigger on every card)
+    let new_milestone = if is_new_day && is_streak_milestone(streak.current_streak) {
+        // Check if this milestone has already been achieved
+        if !is_milestone_achieved(conn, MilestoneType::Streak, streak.current_streak)? {
+            // Record the milestone
+            record_milestone(conn, MilestoneType::Streak, streak.current_streak)?;
+            Some(streak.current_streak)
+        } else {
+            None
+        }
+    } else {
+        None
+    };
+
+    Ok(MilestoneCheckResult {
+        new_milestone,
+        current_streak: streak.current_streak,
+        is_new_day,
+    })
+}
+
+/// Get the next milestone to achieve based on current streak
+pub fn get_next_milestone(current_streak: i32) -> Option<i32> {
+    for &milestone in STREAK_MILESTONES {
+        if milestone > current_streak {
+            return Some(milestone);
+        }
+    }
+    None
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -725,5 +853,56 @@ mod tests {
         for day in &forecast {
             assert!(!day.date.is_empty());
         }
+    }
+
+    #[test]
+    fn test_milestone_recording() {
+        let conn = setup_test_db();
+
+        // Initially, milestone should not be achieved
+        assert!(!is_milestone_achieved(&conn, MilestoneType::Streak, 7).unwrap());
+
+        // Record the milestone
+        let milestone = record_milestone(&conn, MilestoneType::Streak, 7).unwrap();
+        assert_eq!(milestone.milestone_value, 7);
+
+        // Now it should be achieved
+        assert!(is_milestone_achieved(&conn, MilestoneType::Streak, 7).unwrap());
+
+        // Recording again should not duplicate
+        record_milestone(&conn, MilestoneType::Streak, 7).unwrap();
+        let milestones = get_achieved_milestones(&conn).unwrap();
+        let streak_7_count = milestones.iter().filter(|m| m.milestone_value == 7).count();
+        assert_eq!(streak_7_count, 1);
+    }
+
+    #[test]
+    fn test_get_next_milestone() {
+        assert_eq!(get_next_milestone(0), Some(7));
+        assert_eq!(get_next_milestone(5), Some(7));
+        assert_eq!(get_next_milestone(7), Some(14));
+        assert_eq!(get_next_milestone(14), Some(30));
+        assert_eq!(get_next_milestone(29), Some(30));
+        assert_eq!(get_next_milestone(100), Some(150));
+        assert_eq!(get_next_milestone(1000), None);
+    }
+
+    #[test]
+    fn test_achieved_milestones_list() {
+        let conn = setup_test_db();
+
+        // Record multiple milestones
+        record_milestone(&conn, MilestoneType::Streak, 7).unwrap();
+        record_milestone(&conn, MilestoneType::Streak, 14).unwrap();
+        record_milestone(&conn, MilestoneType::Streak, 30).unwrap();
+
+        let milestones = get_achieved_milestones(&conn).unwrap();
+        assert_eq!(milestones.len(), 3);
+
+        // Verify all milestones are present
+        let values: Vec<i32> = milestones.iter().map(|m| m.milestone_value).collect();
+        assert!(values.contains(&7));
+        assert!(values.contains(&14));
+        assert!(values.contains(&30));
     }
 }

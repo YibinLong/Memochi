@@ -646,10 +646,10 @@
 
 | Status | Task | Priority | Dependencies |
 |--------|------|----------|--------------|
-| [ ] | **Task 11.4.1:** Track daily study completion in database | P2 | 2.1.1 |
-| [ ] | **Task 11.4.2:** Calculate current and longest streak | P2 | 11.4.1 |
-| [ ] | **Task 11.4.3:** Display streak on dashboard with visual indicator | P2 | 11.4.2, 5.2.5 |
-| [ ] | **Task 11.4.4:** Show streak milestone notifications (7 days, 30 days, etc.) | P2 | 11.4.2, 10.3.3 |
+| [x] | **Task 11.4.1:** Track daily study completion in database | P2 | 2.1.1 |
+| [x] | **Task 11.4.2:** Calculate current and longest streak | P2 | 11.4.1 |
+| [x] | **Task 11.4.3:** Display streak on dashboard with visual indicator | P2 | 11.4.2, 5.2.5 |
+| [x] | **Task 11.4.4:** Show streak milestone notifications (7 days, 30 days, etc.) | P2 | 11.4.2, 10.3.3 |
 
 **Acceptance:** Users can see their study streak and receive milestone celebrations.
 

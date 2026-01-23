@@ -6,7 +6,7 @@ use crate::db::{
     connection::create_connection,
     models::{
         AnswerAccuracy, CardStateDistribution, ComprehensiveStats, DailyReviewStats, ForecastDay,
-        IntervalBucket, RetentionStats, Stats, StudyStreak,
+        IntervalBucket, MilestoneCheckResult, RetentionStats, Stats, StudyMilestone, StudyStreak,
     },
     queries,
 };
@@ -160,4 +160,29 @@ pub fn get_comprehensive_stats(
     let daily_range = daily_range_days.unwrap_or(365); // Default to 1 year
     let forecast = forecast_days.unwrap_or(30); // Default to 30 days
     queries::stats::get_comprehensive_stats(&conn, daily_range, forecast).map_err(|e| e.to_string())
+}
+
+// ============================================================================
+// Milestone Commands (Story 11.4)
+// ============================================================================
+
+/// Check for new milestones after a review session
+/// This should be called after submitting a review to check if a new milestone was achieved
+#[tauri::command]
+pub fn check_milestone() -> Result<MilestoneCheckResult, String> {
+    let conn = create_connection().map_err(|e| e.to_string())?;
+    queries::stats::check_milestone_after_review(&conn).map_err(|e| e.to_string())
+}
+
+/// Get all achieved milestones
+#[tauri::command]
+pub fn get_achieved_milestones() -> Result<Vec<StudyMilestone>, String> {
+    let conn = create_connection().map_err(|e| e.to_string())?;
+    queries::stats::get_achieved_milestones(&conn).map_err(|e| e.to_string())
+}
+
+/// Get the next milestone to achieve
+#[tauri::command]
+pub fn get_next_milestone(current_streak: i32) -> Result<Option<i32>, String> {
+    Ok(queries::stats::get_next_milestone(current_streak))
 }

@@ -359,3 +359,46 @@ pub struct ComprehensiveStats {
     pub average_time_per_card_ms: i64,
     pub total_time_studied_ms: i64,
 }
+
+// ============================================================================
+// Study Milestones (Story 11.4)
+// ============================================================================
+
+/// Study milestone types
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum MilestoneType {
+    Streak,
+}
+
+impl MilestoneType {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            MilestoneType::Streak => "streak",
+        }
+    }
+
+    pub fn from_str(s: &str) -> Option<Self> {
+        match s {
+            "streak" => Some(MilestoneType::Streak),
+            _ => None,
+        }
+    }
+}
+
+/// A study milestone record
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct StudyMilestone {
+    pub id: i64,
+    pub milestone_type: MilestoneType,
+    pub milestone_value: i32,
+    pub achieved_at: String,  // ISO datetime string
+}
+
+/// Response when checking for new milestones after a review
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MilestoneCheckResult {
+    pub new_milestone: Option<i32>,  // The milestone value if a new one was achieved
+    pub current_streak: i32,
+    pub is_new_day: bool,  // True if this is the first review of the day
+}

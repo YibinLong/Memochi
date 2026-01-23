@@ -113,6 +113,9 @@ pub fn run() {
             commands::stats::get_average_time_per_card,
             commands::stats::get_total_time_studied,
             commands::stats::get_comprehensive_stats,
+            commands::stats::check_milestone,
+            commands::stats::get_achieved_milestones,
+            commands::stats::get_next_milestone,
 
             // Tag commands
             commands::tag::get_all_tags,

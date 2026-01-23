@@ -515,3 +515,22 @@ export interface ComprehensiveStats {
   averageTimePerCardMs: number;
   totalTimeStudiedMs: number;
 }
+
+// ============================================================================
+// Study Milestones (Story 11.4)
+// ============================================================================
+
+export type MilestoneType = "streak";
+
+export interface StudyMilestone {
+  id: number;
+  milestoneType: MilestoneType;
+  milestoneValue: number;
+  achievedAt: string; // ISO datetime string
+}
+
+export interface MilestoneCheckResult {
+  newMilestone: number | null; // The milestone value if a new one was achieved
+  currentStreak: number;
+  isNewDay: boolean; // True if this is the first review of the day
+}
