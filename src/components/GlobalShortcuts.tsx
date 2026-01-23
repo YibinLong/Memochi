@@ -1,13 +1,18 @@
 // Global keyboard shortcuts provider
 // Story 10.2: Global Navigation and Keyboard Shortcuts - Tasks 10.2.3, 10.2.4
+// Story 11.2: Command Palette - Task 11.2.5
 
 import { useEffect, useState, createContext, useContext, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { KeyboardShortcutsModal } from "./KeyboardShortcutsModal";
+import { CommandPalette } from "./CommandPalette";
+import { useCommandPaletteStore } from "../stores";
 
 interface GlobalShortcutsContextValue {
   showShortcutsModal: () => void;
   hideShortcutsModal: () => void;
+  openCommandPalette: () => void;
+  closeCommandPalette: () => void;
 }
 
 const GlobalShortcutsContext = createContext<GlobalShortcutsContextValue | null>(null);
@@ -28,6 +33,9 @@ export function GlobalShortcutsProvider({ children }: GlobalShortcutsProviderPro
   const navigate = useNavigate();
   const location = useLocation();
   const [isShortcutsModalOpen, setIsShortcutsModalOpen] = useState(false);
+
+  // Command palette state from store
+  const { open: openCommandPalette, close: closeCommandPalette } = useCommandPaletteStore();
 
   const showShortcutsModal = useCallback(() => {
     setIsShortcutsModalOpen(true);
@@ -100,6 +108,13 @@ export function GlobalShortcutsProvider({ children }: GlobalShortcutsProviderPro
         }
       }
 
+      // Cmd+K to open command palette
+      if (modKey && e.key === "k") {
+        e.preventDefault();
+        openCommandPalette();
+        return;
+      }
+
       // Cmd+F to focus search (works even in inputs for some contexts)
       if (modKey && e.key === "f") {
         // Let the Browser page handle this
@@ -114,11 +129,13 @@ export function GlobalShortcutsProvider({ children }: GlobalShortcutsProviderPro
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [navigate, location.pathname, isReviewPage]);
+  }, [navigate, location.pathname, isReviewPage, openCommandPalette]);
 
   const contextValue: GlobalShortcutsContextValue = {
     showShortcutsModal,
     hideShortcutsModal,
+    openCommandPalette,
+    closeCommandPalette,
   };
 
   return (
@@ -127,6 +144,9 @@ export function GlobalShortcutsProvider({ children }: GlobalShortcutsProviderPro
       <KeyboardShortcutsModal
         isOpen={isShortcutsModalOpen}
         onClose={hideShortcutsModal}
+      />
+      <CommandPalette
+        onShowKeyboardShortcuts={showShortcutsModal}
       />
     </GlobalShortcutsContext.Provider>
   );

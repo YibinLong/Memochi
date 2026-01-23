@@ -6,3 +6,9 @@ export { useDeckStore, flattenDeckTree, getDeckDisplayName, type DeckTreeNode } 
 export { useTagStore, flattenTagTree, type TagTreeNode, type TagInfo, type BulkTagRequest } from "./tagStore";
 export { useThemeStore, useIsDarkMode, type ThemeMode, type ResolvedTheme } from "./themeStore";
 export { useToastStore, useToast, type ToastType, type Toast } from "./toastStore";
+export {
+  useCommandPaletteStore,
+  fuzzyMatch,
+  searchCommands,
+  type Command,
+} from "./commandPaletteStore";
