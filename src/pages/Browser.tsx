@@ -1,11 +1,13 @@
 // Browser page - Card browser with three-panel layout
 // Story 8.1: Browser Layout
 // Story 8.2: Search and Filter
+// Story 8.4: Card Preview (Edit button and Enter key support)
 
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useDeckStore } from "../stores/deckStore";
 import { useBrowserStore } from "../stores/browserStore";
+import { useCardStore } from "../stores/cardStore";
 import {
   BrowserFilterPanel,
   type BrowserFilterPanelRef,
@@ -13,8 +15,9 @@ import {
 import { BrowserPreviewPanel } from "../components/BrowserPreviewPanel";
 import { BrowserCardList } from "../components/BrowserCardList";
 import { ActiveFilters } from "../components/ActiveFilters";
+import { CardEditor } from "../components/CardEditor";
 import { Button } from "../components/Button";
-import type { CardWithContent, Deck } from "../types";
+import type { CardWithContent, Deck, Note } from "../types";
 
 export function Browser() {
   const navigate = useNavigate();
@@ -25,6 +28,9 @@ export function Browser() {
 
   // Deck store
   const { decks, fetchDecks } = useDeckStore();
+
+  // Card store for fetching notes
+  const { getNote } = useCardStore();
 
   // Browser store
   const {
@@ -51,12 +57,50 @@ export function Browser() {
   // Local state for selected deck
   const [selectedDeck, setSelectedDeck] = useState<Deck | null>(null);
 
+  // Card editor state - Task 8.4.4
+  const [isEditorOpen, setIsEditorOpen] = useState(false);
+  const [editingNote, setEditingNote] = useState<Note | null>(null);
+  const [editingDeckId, setEditingDeckId] = useState<number | null>(null);
+
   // Get selected card for preview
   const selectedCard = useMemo(() => {
     if (selectedCardIds.size !== 1) return null;
     const selectedId = Array.from(selectedCardIds)[0];
     return cards.find((c) => c.card.id === selectedId) || null;
   }, [cards, selectedCardIds]);
+
+  // Card action handlers - Task 8.4.4: Open card editor
+  // Defined early so it can be used in the keyboard shortcuts useEffect
+  const handleCardEdit = useCallback(async (card: CardWithContent) => {
+    try {
+      // Fetch the note for this card
+      const note = await getNote(card.card.noteId);
+      if (note) {
+        setEditingNote(note);
+        setEditingDeckId(card.card.deckId);
+        setIsEditorOpen(true);
+      }
+    } catch (err) {
+      console.error("Failed to fetch note for editing:", err);
+    }
+  }, [getNote]);
+
+  // Close editor and refresh cards
+  const handleEditorClose = useCallback(() => {
+    setIsEditorOpen(false);
+    setEditingNote(null);
+    setEditingDeckId(null);
+  }, []);
+
+  // Handle successful save from editor
+  const handleEditorSaveSuccess = useCallback(() => {
+    // Refresh the card list to show updated content
+    if (selectedDeck) {
+      fetchCardsByDeck(selectedDeck.id);
+    } else {
+      searchCards("", 500);
+    }
+  }, [selectedDeck, fetchCardsByDeck, searchCards]);
 
   // Initialize: fetch decks and cards
   useEffect(() => {
@@ -150,11 +194,24 @@ export function Browser() {
         const { selectPreviousCard } = useBrowserStore.getState();
         selectPreviousCard();
       }
+
+      // Enter to open editor for selected card - Task 8.4.5
+      if (e.key === "Enter" && !e.metaKey && !e.ctrlKey) {
+        e.preventDefault();
+        const { cards, selectedCardIds } = useBrowserStore.getState();
+        if (selectedCardIds.size === 1) {
+          const selectedId = Array.from(selectedCardIds)[0];
+          const selectedCard = cards.find((c) => c.card.id === selectedId);
+          if (selectedCard) {
+            handleCardEdit(selectedCard);
+          }
+        }
+      }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [clearSelection, isFilterPanelCollapsed, toggleFilterPanel]);
+  }, [clearSelection, isFilterPanelCollapsed, toggleFilterPanel, handleCardEdit]);
 
   // Navigation handlers
   const handleBackToDashboard = useCallback(() => {
@@ -175,12 +232,6 @@ export function Browser() {
     },
     [navigate, clearSelection, fetchCardsByDeck, searchCards]
   );
-
-  // Card action handlers
-  const handleCardEdit = useCallback((card: CardWithContent) => {
-    // TODO: Open card editor modal (will be implemented in later stories)
-    console.log("Edit card:", card.card.id);
-  }, []);
 
   const handleCardDoubleClick = useCallback(
     (card: CardWithContent) => {
@@ -400,6 +451,10 @@ export function Browser() {
           <span>Navigate</span>
         </span>
         <span className="flex items-center gap-1">
+          <span className="kbd">Enter</span>
+          <span>Edit</span>
+        </span>
+        <span className="flex items-center gap-1">
           <span className="kbd">Esc</span>
           <span>Clear selection</span>
         </span>
@@ -414,6 +469,15 @@ export function Browser() {
           <span>Search</span>
         </span>
       </div>
+
+      {/* Card Editor Modal - Task 8.4.4 */}
+      <CardEditor
+        isOpen={isEditorOpen}
+        onClose={handleEditorClose}
+        note={editingNote}
+        initialDeckId={editingDeckId ?? undefined}
+        onSaveSuccess={handleEditorSaveSuccess}
+      />
     </div>
   );
 }

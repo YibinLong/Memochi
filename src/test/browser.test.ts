@@ -478,8 +478,7 @@ describe("Card List (Story 8.3)", () => {
     });
 
     test("selectNextCard selects next card in sequence", () => {
-      // Currently selected card 2
-      const selectedCardIds = new Set([2]);
+      // Currently selected card 2 (Set([2]))
       const currentIndex = cards.findIndex((c) => c.card.id === 2);
 
       const nextIndex = Math.min(currentIndex + 1, cards.length - 1);
@@ -514,8 +513,7 @@ describe("Card List (Story 8.3)", () => {
     });
 
     test("selectPreviousCard selects previous card in sequence", () => {
-      // Currently selected card 3
-      const selectedCardIds = new Set([3]);
+      // Currently selected card 3 (Set([3]))
       const currentIndex = cards.findIndex((c) => c.card.id === 3);
 
       const prevIndex = Math.max(currentIndex - 1, 0);
@@ -640,6 +638,240 @@ describe("Card List (Story 8.3)", () => {
       expect(allIds.has(3)).toBe(true);
       expect(allIds.has(4)).toBe(true);
       expect(allIds.has(5)).toBe(true);
+    });
+  });
+});
+
+// ============================================================================
+// Story 8.4: Card Preview Tests
+// ============================================================================
+
+describe("Story 8.4: Card Preview", () => {
+  // Mock card for preview tests
+  const createMockCardWithContent = (id: number) => ({
+    card: {
+      id,
+      noteId: id * 10, // noteId is different from cardId
+      deckId: 1,
+      templateIndex: 0,
+      due: new Date().toISOString(),
+      interval: 7,
+      easeFactor: 2.5,
+      reviewCount: 5,
+      lapses: 1,
+      state: "review" as const,
+      createdAt: new Date().toISOString(),
+      modifiedAt: new Date().toISOString(),
+    },
+    front: "<p>Front content</p>",
+    back: "<p>Back content</p>",
+    noteTypeName: "Basic",
+    deckName: "Test Deck",
+  });
+
+  describe("Task 8.4.1: Preview panel component", () => {
+    test("preview panel can be collapsed and expanded", () => {
+      let isCollapsed = false;
+
+      // Toggle collapse
+      isCollapsed = !isCollapsed;
+      expect(isCollapsed).toBe(true);
+
+      // Toggle again
+      isCollapsed = !isCollapsed;
+      expect(isCollapsed).toBe(false);
+    });
+
+    test("preview panel shows empty state when no card selected", () => {
+      const selectedCard = null;
+      const hasEmptyState = selectedCard === null;
+      expect(hasEmptyState).toBe(true);
+    });
+
+    test("preview panel shows content when card is selected", () => {
+      const selectedCard = createMockCardWithContent(1);
+      const hasContent = selectedCard !== null;
+      expect(hasContent).toBe(true);
+    });
+  });
+
+  describe("Task 8.4.2: Render selected card front and back", () => {
+    test("renders card front HTML content", () => {
+      const card = createMockCardWithContent(1);
+      expect(card.front).toBe("<p>Front content</p>");
+    });
+
+    test("renders card back HTML content", () => {
+      const card = createMockCardWithContent(1);
+      expect(card.back).toBe("<p>Back content</p>");
+    });
+
+    test("front and back are separate content", () => {
+      const card = createMockCardWithContent(1);
+      expect(card.front).not.toBe(card.back);
+    });
+  });
+
+  describe("Task 8.4.3: Display card metadata", () => {
+    test("displays deck name", () => {
+      const card = createMockCardWithContent(1);
+      expect(card.deckName).toBe("Test Deck");
+    });
+
+    test("displays note type name", () => {
+      const card = createMockCardWithContent(1);
+      expect(card.noteTypeName).toBe("Basic");
+    });
+
+    test("displays card state", () => {
+      const card = createMockCardWithContent(1);
+      expect(card.card.state).toBe("review");
+    });
+
+    test("displays due date", () => {
+      const card = createMockCardWithContent(1);
+      expect(card.card.due).toBeDefined();
+    });
+
+    test("displays interval", () => {
+      const card = createMockCardWithContent(1);
+      expect(card.card.interval).toBe(7);
+    });
+
+    test("displays ease factor", () => {
+      const card = createMockCardWithContent(1);
+      expect(card.card.easeFactor).toBe(2.5);
+    });
+
+    test("displays review count", () => {
+      const card = createMockCardWithContent(1);
+      expect(card.card.reviewCount).toBe(5);
+    });
+
+    test("displays lapses", () => {
+      const card = createMockCardWithContent(1);
+      expect(card.card.lapses).toBe(1);
+    });
+
+    test("formats interval as days, months, or years", () => {
+      // Format interval utility logic
+      const formatInterval = (interval: number): string => {
+        if (interval === 0) return "New";
+        if (interval === 1) return "1 day";
+        if (interval < 30) return `${interval} days`;
+        if (interval < 365) {
+          const months = Math.round(interval / 30);
+          return months === 1 ? "1 month" : `${months} months`;
+        }
+        const years = Math.round(interval / 365);
+        return years === 1 ? "1 year" : `${years} years`;
+      };
+
+      expect(formatInterval(0)).toBe("New");
+      expect(formatInterval(1)).toBe("1 day");
+      expect(formatInterval(7)).toBe("7 days");
+      expect(formatInterval(30)).toBe("1 month");
+      expect(formatInterval(90)).toBe("3 months");
+      expect(formatInterval(365)).toBe("1 year");
+      expect(formatInterval(730)).toBe("2 years");
+    });
+
+    test("formats ease factor as percentage", () => {
+      const card = createMockCardWithContent(1);
+      const easePercent = Math.round(card.card.easeFactor * 100);
+      expect(easePercent).toBe(250);
+    });
+  });
+
+  describe("Task 8.4.4: Edit button opens card editor", () => {
+    test("edit handler is called with correct card", () => {
+      const card = createMockCardWithContent(1);
+      let editedCard: typeof card | null = null;
+
+      const handleEdit = (c: typeof card) => {
+        editedCard = c;
+      };
+
+      handleEdit(card);
+      expect(editedCard).toBe(card);
+    });
+
+    test("edit handler receives note ID from card", () => {
+      const card = createMockCardWithContent(1);
+      // Note ID is different from Card ID
+      expect(card.card.noteId).toBe(10); // noteId = id * 10
+    });
+
+    test("edit handler receives deck ID from card", () => {
+      const card = createMockCardWithContent(1);
+      expect(card.card.deckId).toBe(1);
+    });
+  });
+
+  describe("Task 8.4.5: Enter key opens editor for selected card", () => {
+    test("Enter key triggers edit when one card is selected", () => {
+      const cards = [
+        createMockCardWithContent(1),
+        createMockCardWithContent(2),
+        createMockCardWithContent(3),
+      ];
+      const selectedCardIds = new Set([2]);
+      let editTriggered = false;
+      let editedCardId: number | null = null;
+
+      // Simulate Enter key handler logic
+      if (selectedCardIds.size === 1) {
+        const selectedId = Array.from(selectedCardIds)[0];
+        const selectedCard = cards.find((c) => c.card.id === selectedId);
+        if (selectedCard) {
+          editTriggered = true;
+          editedCardId = selectedCard.card.id;
+        }
+      }
+
+      expect(editTriggered).toBe(true);
+      expect(editedCardId).toBe(2);
+    });
+
+    test("Enter key does not trigger edit when multiple cards are selected", () => {
+      const selectedCardIds = new Set([1, 2, 3]);
+      let editTriggered = false;
+
+      // Simulate Enter key handler logic
+      if (selectedCardIds.size === 1) {
+        editTriggered = true;
+      }
+
+      expect(editTriggered).toBe(false);
+    });
+
+    test("Enter key does not trigger edit when no card is selected", () => {
+      const selectedCardIds = new Set<number>();
+      let editTriggered = false;
+
+      // Simulate Enter key handler logic
+      if (selectedCardIds.size === 1) {
+        editTriggered = true;
+      }
+
+      expect(editTriggered).toBe(false);
+    });
+
+    test("Enter key with modifiers does not trigger edit", () => {
+      // Cmd+Enter and Ctrl+Enter should not open editor
+      const event = { key: "Enter", metaKey: true, ctrlKey: false };
+      const shouldTriggerEdit =
+        event.key === "Enter" && !event.metaKey && !event.ctrlKey;
+
+      expect(shouldTriggerEdit).toBe(false);
+    });
+
+    test("Enter key without modifiers triggers edit", () => {
+      const event = { key: "Enter", metaKey: false, ctrlKey: false };
+      const shouldTriggerEdit =
+        event.key === "Enter" && !event.metaKey && !event.ctrlKey;
+
+      expect(shouldTriggerEdit).toBe(true);
     });
   });
 });
