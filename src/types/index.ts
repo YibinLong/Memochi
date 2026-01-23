@@ -1,39 +1,132 @@
 // Type definitions for Memochi
 
+// ============================================================================
+// Card State & Rating
+// ============================================================================
+
+export type CardState = "new" | "learning" | "review" | "suspended";
+export type Rating = "again" | "hard" | "good" | "easy";
+
+// ============================================================================
+// Note Type (Template Definition)
+// ============================================================================
+
+export interface FieldDefinition {
+  name: string;
+  ord: number;
+}
+
+export interface CardTemplate {
+  name: string;
+  qfmt: string; // Question format (front)
+  afmt: string; // Answer format (back)
+  ord: number;
+}
+
+export interface NoteType {
+  id: number;
+  name: string;
+  fields: FieldDefinition[];
+  templates: CardTemplate[];
+  css: string;
+  createdAt: string;
+  modifiedAt: string;
+}
+
+// ============================================================================
+// Note (Content Container)
+// ============================================================================
+
+export interface Note {
+  id: number;
+  noteTypeId: number;
+  fields: string[];
+  tags: string[];
+  createdAt: string;
+  modifiedAt: string;
+}
+
+export interface NoteWithType {
+  note: Note;
+  noteType: NoteType;
+}
+
+// ============================================================================
+// Deck
+// ============================================================================
+
+export interface DeckSettings {
+  newCardsPerDay?: number;
+  reviewsPerDay?: number;
+  learningSteps?: number[]; // Minutes
+}
+
 export interface Deck {
   id: number;
   name: string;
   description?: string;
+  settings: DeckSettings;
   createdAt: string;
   updatedAt: string;
 }
 
+// ============================================================================
+// Card (Scheduling View)
+// ============================================================================
+
 export interface Card {
   id: number;
+  noteId: number;
   deckId: number;
-  front: string;
-  back: string;
-  state: CardState;
+  templateIndex: number;
   due?: string;
   interval: number;
   easeFactor: number;
   reviewCount: number;
+  lapses: number;
+  state: CardState;
   createdAt: string;
-  updatedAt: string;
+  modifiedAt: string;
 }
 
-export type CardState = "new" | "learning" | "review" | "suspended";
+export interface CardWithContent {
+  card: Card;
+  front: string;
+  back: string;
+  noteTypeName: string;
+  deckName: string;
+}
 
-export type Rating = "again" | "hard" | "good" | "easy";
+// ============================================================================
+// Media
+// ============================================================================
 
-export interface Review {
+export interface Media {
+  id: number;
+  filename: string;
+  hash: string;
+  mimeType?: string;
+  size: number;
+  createdAt: string;
+}
+
+// ============================================================================
+// Review Log
+// ============================================================================
+
+export interface ReviewLog {
   id: number;
   cardId: number;
-  rating: Rating;
+  ease: Rating;
   interval: number;
-  easeFactor: number;
+  lastInterval: number;
+  timeTakenMs: number;
   reviewedAt: string;
 }
+
+// ============================================================================
+// Statistics
+// ============================================================================
 
 export interface DeckStats {
   deckId: number;
@@ -53,6 +146,44 @@ export interface Stats {
   deckStats: DeckStats[];
 }
 
+// ============================================================================
+// Search
+// ============================================================================
+
+export interface SearchQuery {
+  text?: string;
+  deck?: string;
+  tags?: string[];
+  state?: CardState;
+  noteType?: string;
+  limit?: number;
+}
+
+export interface Highlight {
+  field: string;
+  text: string;
+}
+
+export interface SearchResult {
+  card: CardWithContent;
+  highlights: Highlight[];
+  rank: number;
+}
+
+export interface SearchResponse {
+  results: CardWithContent[];
+  total: number;
+}
+
+export interface SearchWithHighlightsResponse {
+  results: SearchResult[];
+  total: number;
+}
+
+// ============================================================================
+// Review
+// ============================================================================
+
 export interface IntervalPreview {
   again: string;
   hard: string;
@@ -60,12 +191,108 @@ export interface IntervalPreview {
   easy: string;
 }
 
-export interface ReviewResponse {
-  card: Card;
+export interface ReviewWithContentResponse {
+  card: CardWithContent;
   intervals: IntervalPreview;
 }
 
 export interface DueCardsResponse {
-  cards: ReviewResponse[];
+  cards: ReviewWithContentResponse[];
   totalDue: number;
+}
+
+// ============================================================================
+// Request Types
+// ============================================================================
+
+export interface CreateDeckRequest {
+  name: string;
+  description?: string;
+}
+
+export interface UpdateDeckRequest {
+  id: number;
+  name: string;
+  description?: string;
+}
+
+export interface CreateCardRequest {
+  deckId: number;
+  front: string;
+  back: string;
+  noteTypeId?: number;
+}
+
+export interface UpdateCardFieldsRequest {
+  id: number;
+  fields: string[];
+}
+
+export interface MoveCardRequest {
+  cardId: number;
+  deckId: number;
+}
+
+export interface CreateNoteRequest {
+  noteTypeId: number;
+  deckId: number;
+  fields: string[];
+  tags?: string[];
+}
+
+export interface UpdateNoteRequest {
+  id: number;
+  fields: string[];
+  tags?: string[];
+}
+
+export interface CreateNoteResponse {
+  noteId: number;
+  cards: Card[];
+}
+
+export interface CreateNoteTypeRequest {
+  name: string;
+  fields: FieldDefinition[];
+  templates: CardTemplate[];
+  css?: string;
+}
+
+export interface UpdateNoteTypeRequest {
+  id: number;
+  name: string;
+  fields: FieldDefinition[];
+  templates: CardTemplate[];
+  css?: string;
+}
+
+export interface SubmitReviewRequest {
+  cardId: number;
+  rating: Rating;
+  timeTakenMs?: number;
+}
+
+export interface SearchRequest {
+  query: string;
+  limit?: number;
+}
+
+export interface AdvancedSearchRequest {
+  text?: string;
+  deck?: string;
+  tags?: string[];
+  state?: string;
+  noteType?: string;
+  limit?: number;
+}
+
+export interface StoreMediaRequest {
+  filename: string;
+  data: number[]; // Uint8Array converted to number[]
+  mimeType?: string;
+}
+
+export interface StoreMediaFromPathRequest {
+  path: string;
+  filename?: string;
 }
