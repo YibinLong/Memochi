@@ -1,19 +1,7 @@
 // Tests for dashboard components
 
 import { describe, test, expect } from "bun:test";
-import type { Deck, DeckStats, DeckSettings } from "../types";
-
-// Helper to create mock deck
-function createMockDeck(id: number, name: string): Deck {
-  const settings: DeckSettings = {};
-  return {
-    id,
-    name,
-    settings,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  };
-}
+import type { DeckStats } from "../types";
 
 // Helper to create mock stats
 function createMockStats(
@@ -33,12 +21,7 @@ function createMockStats(
 describe("Dashboard Data Processing", () => {
   describe("Deck with most due cards calculation", () => {
     test("finds deck with maximum due cards", () => {
-      const decks = [
-        createMockDeck(1, "Languages"),
-        createMockDeck(2, "Math"),
-        createMockDeck(3, "Science"),
-      ];
-
+      // Deck IDs: 1=Languages, 2=Math, 3=Science
       const stats = new Map<number, DeckStats>([
         [1, createMockStats(1, { dueCards: 10 })],
         [2, createMockStats(2, { dueCards: 50 })],
@@ -210,9 +193,7 @@ describe("Dashboard Data Processing", () => {
 
 describe("Context Menu Items", () => {
   test("context menu items structure", () => {
-    const deck = createMockDeck(1, "Test");
-
-    // Simulate context menu items structure
+    // Context menu items for a deck (e.g., deckId=1)
     const items = [
       { label: "Start Review", shortcut: "Enter" },
       { label: "Rename" },
