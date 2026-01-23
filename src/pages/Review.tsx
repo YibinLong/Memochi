@@ -19,6 +19,7 @@ import { useDeckStore } from "../stores/deckStore";
 import { processMediaInHtml } from "../utils/mediaLoader";
 import { RatingButtonBar } from "../components/RatingButtonBar";
 import { Toast } from "../components/Toast";
+import { ThemeToggle } from "../components/ThemeToggle";
 
 // Card state types
 type CardSide = "front" | "back";
@@ -674,9 +675,12 @@ export function Review() {
               </svg>
               <span className="hidden sm:inline">{deckName || "Back"}</span>
             </button>
-            <span className="text-mono text-[var(--text-secondary)]">
-              {state.currentIndex + 1} / {state.totalDue}
-            </span>
+            <div className="flex items-center gap-3">
+              <span className="text-mono text-[var(--text-secondary)]">
+                {state.currentIndex + 1} / {state.totalDue}
+              </span>
+              <ThemeToggle />
+            </div>
           </div>
           <div className="progress-bar">
             <div

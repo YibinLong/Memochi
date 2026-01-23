@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { invoke } from "@tauri-apps/api/core";
 import type { ComprehensiveStats } from "../types";
 import { Button } from "../components/Button";
+import { ThemeToggle } from "../components/ThemeToggle";
 import { StatCard } from "../components/statistics/StatCard";
 import { CircularProgress } from "../components/statistics/CircularProgress";
 import { ReviewHeatmap } from "../components/statistics/ReviewHeatmap";
@@ -142,6 +143,7 @@ export function Statistics() {
             >
               Browse
             </Button>
+            <ThemeToggle />
           </div>
         </div>
       </header>

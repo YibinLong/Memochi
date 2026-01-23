@@ -19,6 +19,7 @@ import { ActiveFilters } from "../components/ActiveFilters";
 import { BulkActionToolbar } from "../components/BulkActionToolbar";
 import { CardEditor } from "../components/CardEditor";
 import { Button } from "../components/Button";
+import { ThemeToggle } from "../components/ThemeToggle";
 import type { CardWithContent, Deck, Note } from "../types";
 
 export function Browser() {
@@ -371,6 +372,7 @@ export function Browser() {
                 />
               </svg>
             </button>
+            <ThemeToggle />
           </div>
         </div>
       </header>

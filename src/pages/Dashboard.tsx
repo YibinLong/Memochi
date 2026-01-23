@@ -9,6 +9,7 @@ import { SummaryPanel } from "../components/SummaryPanel";
 import { ContextMenu, type MenuItem } from "../components/ContextMenu";
 import { DeckDialog } from "../components/DeckDialog";
 import { Button } from "../components/Button";
+import { ThemeToggle } from "../components/ThemeToggle";
 
 type DeckDialogMode = "create" | "rename" | "delete";
 
@@ -223,6 +224,7 @@ export function Dashboard() {
             >
               New Deck
             </Button>
+            <ThemeToggle />
           </div>
         </div>
       </header>
