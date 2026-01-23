@@ -427,15 +427,15 @@
 
 | Status | Task | Priority | Dependencies |
 |--------|------|----------|--------------|
-| [ ] | **Task 8.3.1:** Create card row component (40px height, alternating backgrounds) | P0 | 8.1.4 |
-| [ ] | **Task 8.3.2:** Display columns: Front (truncated), Due, Interval, Ease, Tags | P0 | 8.3.1 |
-| [ ] | **Task 8.3.3:** Implement column sorting (click header to sort) | P0 | 8.3.2 |
-| [ ] | **Task 8.3.4:** Implement single-row selection with click | P0 | 8.3.1 |
-| [ ] | **Task 8.3.5:** Implement multi-row selection with checkboxes | P0 | 8.3.4 |
-| [ ] | **Task 8.3.6:** Show checkboxes on hover or when any row selected | P0 | 8.3.5 |
-| [ ] | **Task 8.3.7:** Implement keyboard navigation (Up/Down arrows) | P0 | 8.3.4 |
-| [ ] | **Task 8.3.8:** Implement Cmd+A to select all visible | P1 | 8.3.5 |
-| [ ] | **Task 8.3.9:** Implement virtual scrolling for performance with large lists | P0 | 8.3.1 |
+| [x] | **Task 8.3.1:** Create card row component (40px height, alternating backgrounds) | P0 | 8.1.4 |
+| [x] | **Task 8.3.2:** Display columns: Front (truncated), Due, Interval, Ease, Tags | P0 | 8.3.1 |
+| [x] | **Task 8.3.3:** Implement column sorting (click header to sort) | P0 | 8.3.2 |
+| [x] | **Task 8.3.4:** Implement single-row selection with click | P0 | 8.3.1 |
+| [x] | **Task 8.3.5:** Implement multi-row selection with checkboxes | P0 | 8.3.4 |
+| [x] | **Task 8.3.6:** Show checkboxes on hover or when any row selected | P0 | 8.3.5 |
+| [x] | **Task 8.3.7:** Implement keyboard navigation (Up/Down arrows) | P0 | 8.3.4 |
+| [x] | **Task 8.3.8:** Implement Cmd+A to select all visible | P1 | 8.3.5 |
+| [x] | **Task 8.3.9:** Implement virtual scrolling for performance with large lists | P0 | 8.3.1 |
 
 **Acceptance:** List displays 50k+ cards smoothly, selection and sorting work.
 
