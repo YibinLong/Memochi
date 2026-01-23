@@ -9,23 +9,80 @@ pub mod scheduler;
 // Re-export commonly used types
 pub use db::models::*;
 
+use db::{connection::create_connection, defaults::create_default_note_types, migrations::run_migrations};
+
+/// Initialize the database (run migrations and create defaults)
+fn initialize_database() -> Result<(), String> {
+    let conn = create_connection().map_err(|e| e.to_string())?;
+    run_migrations(&conn).map_err(|e| e.to_string())?;
+    create_default_note_types(&conn).map_err(|e| e.to_string())?;
+    Ok(())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // Initialize database before starting the app
+    if let Err(e) = initialize_database() {
+        eprintln!("Failed to initialize database: {}", e);
+    }
+
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![
+            // Deck commands
             commands::deck::get_decks,
             commands::deck::create_deck,
             commands::deck::update_deck,
             commands::deck::delete_deck,
+
+            // Card commands
             commands::card::get_cards,
+            commands::card::get_card,
             commands::card::create_card,
             commands::card::update_card,
+            commands::card::move_card,
             commands::card::delete_card,
+
+            // Note commands
+            commands::note::get_note,
+            commands::note::get_notes_by_deck,
+            commands::note::create_note,
+            commands::note::update_note,
+            commands::note::delete_note,
+            commands::note::get_card_with_content,
+            commands::note::get_cards_by_note,
+
+            // Note type commands
+            commands::note_type::get_note_types,
+            commands::note_type::get_note_type,
+            commands::note_type::create_note_type,
+            commands::note_type::update_note_type,
+            commands::note_type::delete_note_type,
+
+            // Review commands
             commands::review::get_due_cards,
             commands::review::submit_review,
+            commands::review::preview_review_intervals,
+
+            // Search commands
+            commands::search::search_cards,
+            commands::search::search_cards_with_highlights,
+            commands::search::advanced_search,
+            commands::search::get_cards_by_tag,
+
+            // Media commands
+            commands::media::get_media,
+            commands::media::get_media_data,
+            commands::media::store_media,
+            commands::media::store_media_from_path,
+            commands::media::delete_media,
+            commands::media::cleanup_unused_media,
+
+            // Import/Export commands
             commands::import_export::import_apkg,
             commands::import_export::export_apkg,
+
+            // Stats command
             commands::stats::get_stats,
         ])
         .run(tauri::generate_context!())
