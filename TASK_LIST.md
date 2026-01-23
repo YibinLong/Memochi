@@ -598,10 +598,10 @@
 
 | Status | Task | Priority | Dependencies |
 |--------|------|----------|--------------|
-| [ ] | **Task 11.1.1:** Add markdown parsing library (e.g., marked, remark) | P2 | 1.1.5 |
-| [ ] | **Task 11.1.2:** Create markdown renderer component | P2 | 11.1.1 |
-| [ ] | **Task 11.1.3:** Integrate markdown rendering into card templates | P2 | 11.1.2, 4.1.2 |
-| [ ] | **Task 11.1.4:** Add markdown toggle option in note type settings | P2 | 11.1.3 |
+| [x] | **Task 11.1.1:** Add markdown parsing library (e.g., marked, remark) | P2 | 1.1.5 |
+| [x] | **Task 11.1.2:** Create markdown renderer component | P2 | 11.1.1 |
+| [x] | **Task 11.1.3:** Integrate markdown rendering into card templates | P2 | 11.1.2, 4.1.2 |
+| [x] | **Task 11.1.4:** Add markdown toggle option in note type settings | P2 | 11.1.3 |
 
 **Acceptance:** Markdown renders correctly in cards when enabled.
 
