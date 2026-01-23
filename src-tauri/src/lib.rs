@@ -5,6 +5,7 @@ pub mod apkg;
 pub mod commands;
 pub mod db;
 pub mod scheduler;
+pub mod template;
 
 // Re-export commonly used types
 pub use db::models::*;
