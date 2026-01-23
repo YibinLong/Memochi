@@ -254,15 +254,15 @@
 
 | Status | Task | Priority | Dependencies |
 |--------|------|----------|--------------|
-| [ ] | **Task 5.2.1:** Implement Dashboard page layout following DESIGN.md | P0 | 1.1.6 |
-| [ ] | **Task 5.2.2:** Create DeckCard component with due/new counts and progress bar | P0 | 5.1.8 |
-| [ ] | **Task 5.2.3:** Implement nested deck indentation with vertical line connectors | P0 | 5.1.2 |
-| [ ] | **Task 5.2.4:** Highlight deck with most due cards (left border accent) | P0 | 5.2.2 |
-| [ ] | **Task 5.2.5:** Create summary panel (today's due, new, average time, streak) | P0 | 5.2.1 |
-| [ ] | **Task 5.2.6:** Implement "Start Review" floating action button | P0 | 5.2.1 |
-| [ ] | **Task 5.2.7:** Add Enter keyboard shortcut to start review of selected deck | P0 | 5.2.6 |
-| [ ] | **Task 5.2.8:** Implement deck context menu (rename, delete, export) | P1 | 5.2.2 |
-| [ ] | **Task 5.2.9:** Write component tests for dashboard | P0 | 5.2.1-5.2.7 |
+| [x] | **Task 5.2.1:** Implement Dashboard page layout following DESIGN.md | P0 | 1.1.6 |
+| [x] | **Task 5.2.2:** Create DeckCard component with due/new counts and progress bar | P0 | 5.1.8 |
+| [x] | **Task 5.2.3:** Implement nested deck indentation with vertical line connectors | P0 | 5.1.2 |
+| [x] | **Task 5.2.4:** Highlight deck with most due cards (left border accent) | P0 | 5.2.2 |
+| [x] | **Task 5.2.5:** Create summary panel (today's due, new, average time, streak) | P0 | 5.2.1 |
+| [x] | **Task 5.2.6:** Implement "Start Review" floating action button | P0 | 5.2.1 |
+| [x] | **Task 5.2.7:** Add Enter keyboard shortcut to start review of selected deck | P0 | 5.2.6 |
+| [x] | **Task 5.2.8:** Implement deck context menu (rename, delete, export) | P1 | 5.2.2 |
+| [x] | **Task 5.2.9:** Write component tests for dashboard | P0 | 5.2.1-5.2.7 |
 
 **Acceptance:** Dashboard displays all decks with accurate counts, review can be started via click or keyboard.
 
