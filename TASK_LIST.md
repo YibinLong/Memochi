@@ -680,11 +680,11 @@
 
 | Status | Task | Priority | Dependencies |
 |--------|------|----------|--------------|
-| [ ] | **Task 12.2.1:** Implement automatic database backup before destructive operations | P0 | 2.1.1 |
-| [ ] | **Task 12.2.2:** Create backup rotation (keep last 5 backups) | P1 | 12.2.1 |
-| [ ] | **Task 12.2.3:** Implement WAL mode for SQLite (crash recovery) | P0 | 2.1.1 |
-| [ ] | **Task 12.2.4:** Test crash recovery scenarios | P0 | 12.2.3 |
-| [ ] | **Task 12.2.5:** Add manual backup/restore functionality in settings | P1 | 12.2.1 |
+| [x] | **Task 12.2.1:** Implement automatic database backup before destructive operations | P0 | 2.1.1 |
+| [x] | **Task 12.2.2:** Create backup rotation (keep last 5 backups) | P1 | 12.2.1 |
+| [x] | **Task 12.2.3:** Implement WAL mode for SQLite (crash recovery) | P0 | 2.1.1 |
+| [x] | **Task 12.2.4:** Test crash recovery scenarios | P0 | 12.2.3 |
+| [x] | **Task 12.2.5:** Add manual backup/restore functionality in settings | P1 | 12.2.1 |
 
 **Acceptance:** Data is protected against crashes and accidental deletion.
 
