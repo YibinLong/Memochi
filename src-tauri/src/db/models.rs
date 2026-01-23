@@ -3,6 +3,10 @@
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 
+// ============================================================================
+// Card State & Rating
+// ============================================================================
+
 /// Card state in the spaced repetition system
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -19,41 +23,25 @@ impl Default for CardState {
     }
 }
 
-/// A flashcard deck
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Deck {
-    pub id: i64,
-    pub name: String,
-    pub description: Option<String>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
-}
+impl CardState {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            CardState::New => "new",
+            CardState::Learning => "learning",
+            CardState::Review => "review",
+            CardState::Suspended => "suspended",
+        }
+    }
 
-/// A flashcard
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Card {
-    pub id: i64,
-    pub deck_id: i64,
-    pub front: String,
-    pub back: String,
-    pub state: CardState,
-    pub due: Option<DateTime<Utc>>,
-    pub interval: i32,
-    pub ease_factor: f64,
-    pub review_count: i32,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
-}
-
-/// A review record
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct Review {
-    pub id: i64,
-    pub card_id: i64,
-    pub rating: Rating,
-    pub interval: i32,
-    pub ease_factor: f64,
-    pub reviewed_at: DateTime<Utc>,
+    pub fn from_str(s: &str) -> Self {
+        match s {
+            "new" => CardState::New,
+            "learning" => CardState::Learning,
+            "review" => CardState::Review,
+            "suspended" => CardState::Suspended,
+            _ => CardState::New,
+        }
+    }
 }
 
 /// Review rating
@@ -87,6 +75,152 @@ impl Rating {
     }
 }
 
+// ============================================================================
+// Note Type (Template Definition)
+// ============================================================================
+
+/// A field definition within a note type
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FieldDefinition {
+    pub name: String,
+    pub ord: i32,
+}
+
+/// A card template within a note type
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CardTemplate {
+    pub name: String,
+    pub qfmt: String,  // Question format (front)
+    pub afmt: String,  // Answer format (back)
+    pub ord: i32,
+}
+
+/// A note type defines the structure of notes and how cards are generated
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct NoteType {
+    pub id: i64,
+    pub name: String,
+    pub fields: Vec<FieldDefinition>,
+    pub templates: Vec<CardTemplate>,
+    pub css: String,
+    pub created_at: DateTime<Utc>,
+    pub modified_at: DateTime<Utc>,
+}
+
+// ============================================================================
+// Note (Content Container)
+// ============================================================================
+
+/// A note contains the actual content and can generate multiple cards
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Note {
+    pub id: i64,
+    pub note_type_id: i64,
+    pub fields: Vec<String>,
+    pub tags: Vec<String>,
+    pub created_at: DateTime<Utc>,
+    pub modified_at: DateTime<Utc>,
+}
+
+/// A note with its type information for rendering
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct NoteWithType {
+    pub note: Note,
+    pub note_type: NoteType,
+}
+
+// ============================================================================
+// Deck
+// ============================================================================
+
+/// Deck settings
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct DeckSettings {
+    #[serde(default)]
+    pub new_cards_per_day: Option<i32>,
+    #[serde(default)]
+    pub reviews_per_day: Option<i32>,
+    #[serde(default)]
+    pub learning_steps: Option<Vec<i32>>,  // Minutes
+}
+
+/// A flashcard deck
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Deck {
+    pub id: i64,
+    pub name: String,
+    pub description: Option<String>,
+    pub settings: DeckSettings,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+}
+
+// ============================================================================
+// Card (Scheduling View)
+// ============================================================================
+
+/// A card represents a scheduling view into a note
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Card {
+    pub id: i64,
+    pub note_id: i64,
+    pub deck_id: i64,
+    pub template_index: i32,
+    pub due: Option<DateTime<Utc>>,
+    pub interval: i32,
+    pub ease_factor: f64,
+    pub review_count: i32,
+    pub lapses: i32,
+    pub state: CardState,
+    pub created_at: DateTime<Utc>,
+    pub modified_at: DateTime<Utc>,
+}
+
+/// A card with its rendered content for display
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CardWithContent {
+    pub card: Card,
+    pub front: String,
+    pub back: String,
+    pub note_type_name: String,
+    pub deck_name: String,
+}
+
+// ============================================================================
+// Media
+// ============================================================================
+
+/// A media file (image, audio, etc.)
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Media {
+    pub id: i64,
+    pub filename: String,
+    pub hash: String,
+    pub mime_type: Option<String>,
+    pub size: i64,
+    pub created_at: DateTime<Utc>,
+}
+
+// ============================================================================
+// Review Log
+// ============================================================================
+
+/// A review log entry
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ReviewLog {
+    pub id: i64,
+    pub card_id: i64,
+    pub ease: Rating,
+    pub interval: i32,
+    pub last_interval: i32,
+    pub time_taken_ms: i64,
+    pub reviewed_at: DateTime<Utc>,
+}
+
+// ============================================================================
+// Statistics
+// ============================================================================
+
 /// Deck statistics
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DeckStats {
@@ -107,4 +241,23 @@ pub struct Stats {
     pub current_streak: i32,
     pub longest_streak: i32,
     pub deck_stats: Vec<DeckStats>,
+}
+
+// ============================================================================
+// Search
+// ============================================================================
+
+/// A search result with highlights
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SearchResult {
+    pub card: CardWithContent,
+    pub highlights: Vec<Highlight>,
+    pub rank: f64,
+}
+
+/// A highlight span in search results
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Highlight {
+    pub field: String,
+    pub text: String,
 }

@@ -3,6 +3,7 @@
 
 use crate::db::models::{CardState, Rating};
 use chrono::{DateTime, Duration, Utc};
+use serde::{Deserialize, Serialize};
 
 /// Default ease factor for new cards
 pub const DEFAULT_EASE: f64 = 2.5;
@@ -29,7 +30,7 @@ pub struct ScheduleResult {
 }
 
 /// Preview intervals for each rating option
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct IntervalPreview {
     pub again: String,
     pub hard: String,

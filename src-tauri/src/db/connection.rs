@@ -37,8 +37,18 @@ pub fn create_connection() -> DbResult<Connection> {
     let path = get_db_path();
     let conn = Connection::open(&path)?;
 
-    // Enable foreign keys
-    conn.execute_batch("PRAGMA foreign_keys = ON;")?;
+    // Enable WAL mode for better concurrency and crash recovery
+    // Note: journal_mode returns a result, so we use pragma_update
+    conn.pragma_update(None, "journal_mode", "WAL")?;
+
+    // Set other pragmas that don't return results
+    conn.execute_batch(
+        "PRAGMA synchronous = NORMAL;
+         PRAGMA foreign_keys = ON;
+         PRAGMA cache_size = -64000;
+         PRAGMA temp_store = MEMORY;
+         PRAGMA mmap_size = 268435456;",
+    )?;
 
     Ok(conn)
 }
@@ -47,6 +57,10 @@ pub fn create_connection() -> DbResult<Connection> {
 #[cfg(test)]
 pub fn create_memory_connection() -> DbResult<Connection> {
     let conn = Connection::open_in_memory()?;
-    conn.execute_batch("PRAGMA foreign_keys = ON;")?;
+    conn.execute_batch(
+        "PRAGMA foreign_keys = ON;
+         PRAGMA cache_size = -64000;
+         PRAGMA temp_store = MEMORY;",
+    )?;
     Ok(conn)
 }

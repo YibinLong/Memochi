@@ -54,15 +54,15 @@
 
 | Status | Task | Priority | Dependencies |
 |--------|------|----------|--------------|
-| [ ] | **Task 2.1.1:** Create database initialization module with file path resolution (app data directory) | P0 | 1.1.4 |
-| [ ] | **Task 2.1.2:** Implement `notes` table schema (id, note_type_id, fields JSON, tags JSON, created_at, modified_at) | P0 | 2.1.1 |
-| [ ] | **Task 2.1.3:** Implement `cards` table schema (id, note_id, deck_id, template_index, due, interval, ease_factor, review_count, state, created_at, modified_at) | P0 | 2.1.1 |
-| [ ] | **Task 2.1.4:** Implement `decks` table schema (id, name, settings JSON, created_at) | P0 | 2.1.1 |
-| [ ] | **Task 2.1.5:** Implement `note_types` table schema (id, name, fields JSON, templates JSON, css) | P0 | 2.1.1 |
-| [ ] | **Task 2.1.6:** Implement `review_log` table schema (id, card_id, ease, interval, time_taken_ms, reviewed_at) | P0 | 2.1.1 |
-| [ ] | **Task 2.1.7:** Implement `media` table schema (id, filename, hash, data BLOB or path) | P0 | 2.1.1 |
-| [ ] | **Task 2.1.8:** Create database migration system for schema versioning | P0 | 2.1.2-2.1.7 |
-| [ ] | **Task 2.1.9:** Write unit tests for database initialization and migrations | P0 | 2.1.8 |
+| [x] | **Task 2.1.1:** Create database initialization module with file path resolution (app data directory) | P0 | 1.1.4 |
+| [x] | **Task 2.1.2:** Implement `notes` table schema (id, note_type_id, fields JSON, tags JSON, created_at, modified_at) | P0 | 2.1.1 |
+| [x] | **Task 2.1.3:** Implement `cards` table schema (id, note_id, deck_id, template_index, due, interval, ease_factor, review_count, state, created_at, modified_at) | P0 | 2.1.1 |
+| [x] | **Task 2.1.4:** Implement `decks` table schema (id, name, settings JSON, created_at) | P0 | 2.1.1 |
+| [x] | **Task 2.1.5:** Implement `note_types` table schema (id, name, fields JSON, templates JSON, css) | P0 | 2.1.1 |
+| [x] | **Task 2.1.6:** Implement `review_log` table schema (id, card_id, ease, interval, time_taken_ms, reviewed_at) | P0 | 2.1.1 |
+| [x] | **Task 2.1.7:** Implement `media` table schema (id, filename, hash, data BLOB or path) | P0 | 2.1.1 |
+| [x] | **Task 2.1.8:** Create database migration system for schema versioning | P0 | 2.1.2-2.1.7 |
+| [x] | **Task 2.1.9:** Write unit tests for database initialization and migrations | P0 | 2.1.8 |
 
 **Acceptance:** Database creates on first launch, schema matches spec, migrations run correctly.
 
@@ -74,11 +74,11 @@
 
 | Status | Task | Priority | Dependencies |
 |--------|------|----------|--------------|
-| [ ] | **Task 2.2.1:** Create FTS5 virtual table for card content indexing | P0 | 2.1.2, 2.1.3 |
-| [ ] | **Task 2.2.2:** Implement triggers to keep FTS index in sync with cards/notes tables | P0 | 2.2.1 |
-| [ ] | **Task 2.2.3:** Create search query builder supporting field prefixes (deck:, tag:, is:) | P1 | 2.2.1 |
-| [ ] | **Task 2.2.4:** Implement search result ranking and highlighting | P1 | 2.2.1 |
-| [ ] | **Task 2.2.5:** Write performance tests for FTS with 50k+ cards | P0 | 2.2.1-2.2.2 |
+| [x] | **Task 2.2.1:** Create FTS5 virtual table for card content indexing | P0 | 2.1.2, 2.1.3 |
+| [x] | **Task 2.2.2:** Implement triggers to keep FTS index in sync with cards/notes tables | P0 | 2.2.1 |
+| [x] | **Task 2.2.3:** Create search query builder supporting field prefixes (deck:, tag:, is:) | P1 | 2.2.1 |
+| [x] | **Task 2.2.4:** Implement search result ranking and highlighting | P1 | 2.2.1 |
+| [x] | **Task 2.2.5:** Write performance tests for FTS with 50k+ cards | P0 | 2.2.1-2.2.2 |
 
 **Acceptance:** Full-text search returns results in under 500ms for 50k cards.
 
@@ -90,14 +90,14 @@
 
 | Status | Task | Priority | Dependencies |
 |--------|------|----------|--------------|
-| [ ] | **Task 2.3.1:** Implement Note CRUD operations (create, read, update, delete, list) | P0 | 2.1.2 |
-| [ ] | **Task 2.3.2:** Implement Card CRUD operations with note association | P0 | 2.1.3 |
-| [ ] | **Task 2.3.3:** Implement Deck CRUD operations with hierarchical name handling | P0 | 2.1.4 |
-| [ ] | **Task 2.3.4:** Implement NoteType CRUD operations | P0 | 2.1.5 |
-| [ ] | **Task 2.3.5:** Implement ReviewLog append and query operations | P0 | 2.1.6 |
-| [ ] | **Task 2.3.6:** Implement Media storage and retrieval operations | P0 | 2.1.7 |
-| [ ] | **Task 2.3.7:** Create default note types (Basic, Basic with Reversed, Cloze) | P0 | 2.3.4 |
-| [ ] | **Task 2.3.8:** Write unit tests for all CRUD operations | P0 | 2.3.1-2.3.7 |
+| [x] | **Task 2.3.1:** Implement Note CRUD operations (create, read, update, delete, list) | P0 | 2.1.2 |
+| [x] | **Task 2.3.2:** Implement Card CRUD operations with note association | P0 | 2.1.3 |
+| [x] | **Task 2.3.3:** Implement Deck CRUD operations with hierarchical name handling | P0 | 2.1.4 |
+| [x] | **Task 2.3.4:** Implement NoteType CRUD operations | P0 | 2.1.5 |
+| [x] | **Task 2.3.5:** Implement ReviewLog append and query operations | P0 | 2.1.6 |
+| [x] | **Task 2.3.6:** Implement Media storage and retrieval operations | P0 | 2.1.7 |
+| [x] | **Task 2.3.7:** Create default note types (Basic, Basic with Reversed, Cloze) | P0 | 2.3.4 |
+| [x] | **Task 2.3.8:** Write unit tests for all CRUD operations | P0 | 2.3.1-2.3.7 |
 
 **Acceptance:** All database operations work correctly with proper error handling.
 

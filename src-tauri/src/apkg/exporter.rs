@@ -2,10 +2,10 @@
 
 use std::io::Write;
 use std::path::Path;
-use zip::write::SimpleFileOptions;
+use zip::write::FileOptions;
 use zip::ZipWriter;
 
-use super::parser::{ApkgError, ApkgResult};
+use super::parser::ApkgResult;
 
 /// Export data to an APKG file
 pub fn export_apkg<P: AsRef<Path>>(
@@ -16,7 +16,7 @@ pub fn export_apkg<P: AsRef<Path>>(
     let file = std::fs::File::create(path)?;
     let mut zip = ZipWriter::new(file);
 
-    let options = SimpleFileOptions::default()
+    let options = FileOptions::default()
         .compression_method(zip::CompressionMethod::Deflated);
 
     // Create a minimal collection database

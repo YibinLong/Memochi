@@ -3,5 +3,9 @@
 pub mod card;
 pub mod deck;
 pub mod import_export;
+pub mod media;
+pub mod note;
+pub mod note_type;
 pub mod review;
+pub mod search;
 pub mod stats;
