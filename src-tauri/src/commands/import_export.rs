@@ -7,6 +7,10 @@ use crate::apkg::{
     exporter::{collect_export_data, export_apkg_full, ExportOptions, ExportStats},
     parser::{parse_apkg_full, import_to_memochi, ImportStats},
 };
+use crate::csv_import::{
+    self, CsvConfig, CsvImportOptions, CsvImportResult as CsvImportResultInternal, CsvPreview,
+    DuplicateMode, FieldMapping,
+};
 use crate::db::connection::create_connection;
 
 // ============================================================================
@@ -394,4 +398,179 @@ pub fn export_apkg_legacy(request: LegacyExportRequest) -> Result<(), String> {
     apkg_export(&request.path, &deck.name, &card_data).map_err(|e| e.to_string())?;
 
     Ok(())
+}
+
+// ============================================================================
+// CSV Import Commands
+// ============================================================================
+
+/// CSV preview result for frontend
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CsvPreviewResult {
+    pub headers: Vec<String>,
+    pub preview_rows: Vec<Vec<String>>,
+    pub total_rows: usize,
+    pub detected_delimiter: String,
+}
+
+impl From<CsvPreview> for CsvPreviewResult {
+    fn from(preview: CsvPreview) -> Self {
+        Self {
+            headers: preview.headers,
+            preview_rows: preview.preview_rows,
+            total_rows: preview.total_rows,
+            detected_delimiter: preview.detected_delimiter.to_string(),
+        }
+    }
+}
+
+/// CSV import configuration for frontend
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CsvConfigRequest {
+    #[serde(default = "default_true")]
+    pub has_header: bool,
+    #[serde(default = "default_comma")]
+    pub delimiter: String,
+}
+
+fn default_comma() -> String {
+    ",".to_string()
+}
+
+impl From<CsvConfigRequest> for CsvConfig {
+    fn from(req: CsvConfigRequest) -> Self {
+        Self {
+            has_header: req.has_header,
+            delimiter: req.delimiter.chars().next().unwrap_or(','),
+            quote_char: '"',
+        }
+    }
+}
+
+/// Field mapping request from frontend
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FieldMappingRequest {
+    /// CSV column index -> Note field index (None = -1 means ignore)
+    pub column_to_field: Vec<i32>,
+    /// CSV column index for tags (-1 = no tags column)
+    pub tags_column: i32,
+}
+
+impl From<FieldMappingRequest> for FieldMapping {
+    fn from(req: FieldMappingRequest) -> Self {
+        Self {
+            column_to_field: req
+                .column_to_field
+                .iter()
+                .map(|&i| if i >= 0 { Some(i as usize) } else { None })
+                .collect(),
+            tags_column: if req.tags_column >= 0 {
+                Some(req.tags_column as usize)
+            } else {
+                None
+            },
+        }
+    }
+}
+
+/// CSV import request from frontend
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CsvImportRequest {
+    pub path: String,
+    pub config: CsvConfigRequest,
+    pub mapping: FieldMappingRequest,
+    pub deck_id: i64,
+    pub note_type_id: i64,
+    /// "importAll", "skipDuplicates", or "updateExisting"
+    #[serde(default = "default_duplicate_mode")]
+    pub duplicate_mode: String,
+    /// Field index for duplicate detection (-1 = first field)
+    #[serde(default = "default_dup_field")]
+    pub duplicate_field_index: i32,
+}
+
+fn default_duplicate_mode() -> String {
+    "skipDuplicates".to_string()
+}
+
+fn default_dup_field() -> i32 {
+    -1
+}
+
+/// CSV import result for frontend
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CsvImportResultResponse {
+    pub notes_imported: u32,
+    pub notes_skipped: u32,
+    pub notes_updated: u32,
+    pub cards_created: u32,
+    pub errors: Vec<String>,
+    pub warnings: Vec<String>,
+}
+
+impl From<CsvImportResultInternal> for CsvImportResultResponse {
+    fn from(result: CsvImportResultInternal) -> Self {
+        Self {
+            notes_imported: result.notes_imported,
+            notes_skipped: result.notes_skipped,
+            notes_updated: result.notes_updated,
+            cards_created: result.cards_created,
+            errors: result.errors,
+            warnings: result.warnings,
+        }
+    }
+}
+
+/// Preview a CSV file before import
+#[tauri::command]
+pub async fn preview_csv(path: String, config: CsvConfigRequest) -> Result<CsvPreviewResult, String> {
+    tokio::task::spawn_blocking(move || {
+        let csv_config = CsvConfig::from(config);
+        let preview = csv_import::parse_csv_preview(&path, &csv_config, 10)?;
+        Ok(CsvPreviewResult::from(preview))
+    })
+    .await
+    .map_err(|e| format!("Task join error: {}", e))?
+}
+
+/// Import a CSV file into the database
+#[tauri::command]
+pub async fn import_csv(request: CsvImportRequest) -> Result<CsvImportResultResponse, String> {
+    tokio::task::spawn_blocking(move || {
+        import_csv_sync(&request)
+    })
+    .await
+    .map_err(|e| format!("Task join error: {}", e))?
+}
+
+fn import_csv_sync(request: &CsvImportRequest) -> Result<CsvImportResultResponse, String> {
+    let conn = create_connection().map_err(|e| format!("Database error: {}", e))?;
+
+    let duplicate_mode = match request.duplicate_mode.as_str() {
+        "importAll" => DuplicateMode::ImportAll,
+        "updateExisting" => DuplicateMode::UpdateExisting,
+        _ => DuplicateMode::SkipDuplicates,
+    };
+
+    let options = CsvImportOptions {
+        path: request.path.clone(),
+        config: CsvConfig::from(request.config.clone()),
+        mapping: FieldMapping::from(request.mapping.clone()),
+        deck_id: request.deck_id,
+        note_type_id: request.note_type_id,
+        duplicate_mode,
+        duplicate_field_index: if request.duplicate_field_index >= 0 {
+            Some(request.duplicate_field_index as usize)
+        } else {
+            None
+        },
+    };
+
+    let result = csv_import::import_csv(&conn, &options)?;
+    Ok(CsvImportResultResponse::from(result))
 }

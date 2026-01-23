@@ -49,9 +49,10 @@ const SearchIcon = () => (
 interface CommandPaletteProps {
   onNewCard?: () => void;
   onShowKeyboardShortcuts?: () => void;
+  onImportCsv?: () => void;
 }
 
-export function CommandPalette({ onNewCard, onShowKeyboardShortcuts }: CommandPaletteProps) {
+export function CommandPalette({ onNewCard, onShowKeyboardShortcuts, onImportCsv }: CommandPaletteProps) {
   const navigate = useNavigate();
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -158,6 +159,20 @@ export function CommandPalette({ onNewCard, onShowKeyboardShortcuts }: CommandPa
           }
         },
       },
+      {
+        id: "action-import-csv",
+        name: "Import CSV",
+        description: "Import cards from a CSV or TSV file",
+        category: "action",
+        keywords: ["import", "csv", "tsv", "spreadsheet", "file", "upload"],
+        action: () => {
+          if (onImportCsv) {
+            onImportCsv();
+          } else {
+            toast.info("CSV import is available from the Dashboard");
+          }
+        },
+      },
     ];
 
     // Add deck-specific commands
@@ -180,7 +195,7 @@ export function CommandPalette({ onNewCard, onShowKeyboardShortcuts }: CommandPa
     }));
 
     return [...baseCommands, ...deckCommands, ...deckBrowseCommands];
-  }, [navigate, onNewCard, onShowKeyboardShortcuts, toggleTheme, mode, decks, toast]);
+  }, [navigate, onNewCard, onShowKeyboardShortcuts, onImportCsv, toggleTheme, mode, decks, toast]);
 
   // Get filtered commands
   const filteredCommands = useMemo(() => {

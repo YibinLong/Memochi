@@ -3,6 +3,7 @@
 // Module declarations
 pub mod apkg;
 pub mod commands;
+pub mod csv_import;
 pub mod db;
 pub mod scheduler;
 pub mod template;
@@ -96,6 +97,8 @@ pub fn run() {
             commands::import_export::backup_database,
             commands::import_export::list_backups,
             commands::import_export::restore_backup,
+            commands::import_export::preview_csv,
+            commands::import_export::import_csv,
 
             // Stats commands
             commands::stats::get_stats,

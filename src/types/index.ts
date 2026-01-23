@@ -368,6 +368,48 @@ export interface BackupResult {
 }
 
 // ============================================================================
+// CSV Import
+// ============================================================================
+
+export interface CsvPreviewResult {
+  headers: string[];
+  previewRows: string[][];
+  totalRows: number;
+  detectedDelimiter: string;
+}
+
+export interface CsvConfigRequest {
+  hasHeader: boolean;
+  delimiter: string;
+}
+
+export interface FieldMappingRequest {
+  columnToField: number[]; // -1 means ignore
+  tagsColumn: number; // -1 means no tags column
+}
+
+export type DuplicateMode = "importAll" | "skipDuplicates" | "updateExisting";
+
+export interface CsvImportRequest {
+  path: string;
+  config: CsvConfigRequest;
+  mapping: FieldMappingRequest;
+  deckId: number;
+  noteTypeId: number;
+  duplicateMode: DuplicateMode;
+  duplicateFieldIndex: number; // -1 means first field
+}
+
+export interface CsvImportResult {
+  notesImported: number;
+  notesSkipped: number;
+  notesUpdated: number;
+  cardsCreated: number;
+  errors: string[];
+  warnings: string[];
+}
+
+// ============================================================================
 // Tags
 // ============================================================================
 

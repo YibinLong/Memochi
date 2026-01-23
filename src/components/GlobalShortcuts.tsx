@@ -1,11 +1,13 @@
 // Global keyboard shortcuts provider
 // Story 10.2: Global Navigation and Keyboard Shortcuts - Tasks 10.2.3, 10.2.4
 // Story 11.2: Command Palette - Task 11.2.5
+// Story 11.3: CSV Import - Integration
 
 import { useEffect, useState, createContext, useContext, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { KeyboardShortcutsModal } from "./KeyboardShortcutsModal";
 import { CommandPalette } from "./CommandPalette";
+import { CsvImportDialog } from "./CsvImportDialog";
 import { useCommandPaletteStore } from "../stores";
 
 interface GlobalShortcutsContextValue {
@@ -13,6 +15,8 @@ interface GlobalShortcutsContextValue {
   hideShortcutsModal: () => void;
   openCommandPalette: () => void;
   closeCommandPalette: () => void;
+  openCsvImport: () => void;
+  closeCsvImport: () => void;
 }
 
 const GlobalShortcutsContext = createContext<GlobalShortcutsContextValue | null>(null);
@@ -33,6 +37,7 @@ export function GlobalShortcutsProvider({ children }: GlobalShortcutsProviderPro
   const navigate = useNavigate();
   const location = useLocation();
   const [isShortcutsModalOpen, setIsShortcutsModalOpen] = useState(false);
+  const [isCsvImportOpen, setIsCsvImportOpen] = useState(false);
 
   // Command palette state from store
   const { open: openCommandPalette, close: closeCommandPalette } = useCommandPaletteStore();
@@ -43,6 +48,14 @@ export function GlobalShortcutsProvider({ children }: GlobalShortcutsProviderPro
 
   const hideShortcutsModal = useCallback(() => {
     setIsShortcutsModalOpen(false);
+  }, []);
+
+  const openCsvImport = useCallback(() => {
+    setIsCsvImportOpen(true);
+  }, []);
+
+  const closeCsvImport = useCallback(() => {
+    setIsCsvImportOpen(false);
   }, []);
 
   // Check if we're on a review page (shortcuts are handled locally there)
@@ -136,6 +149,8 @@ export function GlobalShortcutsProvider({ children }: GlobalShortcutsProviderPro
     hideShortcutsModal,
     openCommandPalette,
     closeCommandPalette,
+    openCsvImport,
+    closeCsvImport,
   };
 
   return (
@@ -147,6 +162,11 @@ export function GlobalShortcutsProvider({ children }: GlobalShortcutsProviderPro
       />
       <CommandPalette
         onShowKeyboardShortcuts={showShortcutsModal}
+        onImportCsv={openCsvImport}
+      />
+      <CsvImportDialog
+        isOpen={isCsvImportOpen}
+        onClose={closeCsvImport}
       />
     </GlobalShortcutsContext.Provider>
   );
