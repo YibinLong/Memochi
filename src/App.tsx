@@ -1,112 +1,49 @@
-import { useState } from "react";
-import { ImportDialog, ExportDialog, Button } from "./components";
-import { useImportExport } from "./hooks/useImportExport";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { Dashboard } from "./pages/Dashboard";
 
 function App() {
-  const [showImport, setShowImport] = useState(false);
-  const [showExport, setShowExport] = useState(false);
-
-  const {
-    isImporting,
-    isExporting,
-    error,
-    lastImportResult,
-    lastExportResult,
-    lastBackupResult,
-    importApkg,
-    exportApkg,
-    getDecks,
-    clearError,
-  } = useImportExport();
-
-  const handleCloseImport = () => {
-    setShowImport(false);
-    clearError();
-  };
-
-  const handleCloseExport = () => {
-    setShowExport(false);
-    clearError();
-  };
-
   return (
-    <div className="min-h-screen bg-[var(--bg-primary)] flex flex-col items-center justify-center p-8">
-      <div className="text-center mb-12">
-        <h1 className="text-display-lg text-[var(--text-primary)] mb-4">
-          Memochi
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Dashboard />} />
+        <Route path="/review/:deckId" element={<ReviewPlaceholder />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
+// Placeholder for Review page (to be implemented in Story 7)
+function ReviewPlaceholder() {
+  return (
+    <div className="min-h-screen bg-[var(--bg-primary)] flex items-center justify-center">
+      <div className="text-center">
+        <h1 className="text-display-md text-[var(--text-primary)] mb-4">
+          Review Session
         </h1>
-        <p className="text-body text-[var(--text-secondary)]">
-          A modern, keyboard-first spaced repetition flashcard app
+        <p className="text-body text-[var(--text-secondary)] mb-8">
+          Coming soon in Story 7!
         </p>
-      </div>
-
-      <div className="flex gap-4">
-        <Button
-          variant="primary"
-          onClick={() => setShowImport(true)}
-          leftIcon={
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"
-              />
-            </svg>
-          }
+        <a
+          href="/"
+          className="inline-flex items-center gap-2 text-[var(--brand-primary)] hover:underline"
         >
-          Import APKG
-        </Button>
-
-        <Button
-          variant="secondary"
-          onClick={() => setShowExport(true)}
-          leftIcon={
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-              />
-            </svg>
-          }
-        >
-          Export APKG
-        </Button>
+          <svg
+            className="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M10 19l-7-7m0 0l7-7m-7 7h18"
+            />
+          </svg>
+          Back to Dashboard
+        </a>
       </div>
-
-      {/* Import Dialog */}
-      <ImportDialog
-        isOpen={showImport}
-        onClose={handleCloseImport}
-        onImport={importApkg}
-        isImporting={isImporting}
-        lastResult={lastImportResult}
-        lastBackup={lastBackupResult}
-        error={error}
-      />
-
-      {/* Export Dialog */}
-      <ExportDialog
-        isOpen={showExport}
-        onClose={handleCloseExport}
-        onExport={exportApkg}
-        onGetDecks={getDecks}
-        isExporting={isExporting}
-        lastResult={lastExportResult}
-        error={error}
-      />
     </div>
   );
 }
