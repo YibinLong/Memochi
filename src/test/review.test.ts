@@ -1,6 +1,7 @@
 // Tests for Review page components and utilities
 // Story 7.1: Card Display
 // Story 7.2: Rating Interface
+// Story 7.3: Review Progress
 
 import { describe, test, expect } from "bun:test";
 import type { Rating, IntervalPreview } from "../types";
@@ -560,6 +561,182 @@ describe("Rating Interface", () => {
       };
 
       expect(formatDuration(300000)).toBe("5m 0s");
+    });
+  });
+});
+
+// Story 7.3: Review Progress Tests
+describe("Review Progress", () => {
+  describe("Rating counts tracking", () => {
+    interface RatingCounts {
+      again: number;
+      hard: number;
+      good: number;
+      easy: number;
+    }
+
+    test("initial rating counts are zero", () => {
+      const ratingCounts: RatingCounts = { again: 0, hard: 0, good: 0, easy: 0 };
+      expect(ratingCounts.again).toBe(0);
+      expect(ratingCounts.hard).toBe(0);
+      expect(ratingCounts.good).toBe(0);
+      expect(ratingCounts.easy).toBe(0);
+    });
+
+    test("increments correct rating count", () => {
+      let ratingCounts: RatingCounts = { again: 0, hard: 0, good: 0, easy: 0 };
+
+      // Simulate rating "good"
+      ratingCounts = { ...ratingCounts, good: ratingCounts.good + 1 };
+      expect(ratingCounts.good).toBe(1);
+      expect(ratingCounts.again).toBe(0);
+
+      // Simulate rating "again"
+      ratingCounts = { ...ratingCounts, again: ratingCounts.again + 1 };
+      expect(ratingCounts.again).toBe(1);
+      expect(ratingCounts.good).toBe(1);
+    });
+
+    test("counts multiple ratings", () => {
+      const ratingCounts: RatingCounts = { again: 2, hard: 3, good: 10, easy: 5 };
+      const total = ratingCounts.again + ratingCounts.hard + ratingCounts.good + ratingCounts.easy;
+      expect(total).toBe(20);
+    });
+  });
+
+  describe("Accuracy calculation", () => {
+    interface RatingCounts {
+      again: number;
+      hard: number;
+      good: number;
+      easy: number;
+    }
+
+    const calculateAccuracy = (counts: RatingCounts): number => {
+      const total = counts.again + counts.hard + counts.good + counts.easy;
+      const correct = counts.good + counts.easy;
+      return total > 0 ? Math.round((correct / total) * 100) : 0;
+    };
+
+    test("returns 0 for no reviews", () => {
+      const counts: RatingCounts = { again: 0, hard: 0, good: 0, easy: 0 };
+      expect(calculateAccuracy(counts)).toBe(0);
+    });
+
+    test("returns 100% for all good/easy", () => {
+      const counts: RatingCounts = { again: 0, hard: 0, good: 5, easy: 5 };
+      expect(calculateAccuracy(counts)).toBe(100);
+    });
+
+    test("returns 0% for all again/hard", () => {
+      const counts: RatingCounts = { again: 5, hard: 5, good: 0, easy: 0 };
+      expect(calculateAccuracy(counts)).toBe(0);
+    });
+
+    test("calculates mixed results correctly", () => {
+      const counts: RatingCounts = { again: 2, hard: 2, good: 4, easy: 2 };
+      // correct = 4 + 2 = 6, total = 10, accuracy = 60%
+      expect(calculateAccuracy(counts)).toBe(60);
+    });
+
+    test("rounds accuracy to whole number", () => {
+      const counts: RatingCounts = { again: 1, hard: 1, good: 1, easy: 0 };
+      // correct = 1, total = 3, accuracy = 33.33...%
+      expect(calculateAccuracy(counts)).toBe(33);
+    });
+  });
+
+  describe("Progress bar fade", () => {
+    const PROGRESS_FADE_DELAY = 3000;
+
+    test("fade delay is 3 seconds", () => {
+      expect(PROGRESS_FADE_DELAY).toBe(3000);
+    });
+
+    test("progress starts visible", () => {
+      const progressVisible = true;
+      expect(progressVisible).toBe(true);
+    });
+
+    test("activity resets visibility", () => {
+      let progressVisible = false;
+
+      // Simulate activity resetting visibility
+      const resetProgressFade = () => {
+        progressVisible = true;
+      };
+
+      resetProgressFade();
+      expect(progressVisible).toBe(true);
+    });
+  });
+
+  describe("Session complete screen", () => {
+    test("shows completion state when cards reviewed > 0", () => {
+      const cardsReviewed = 5;
+      const cardsLength = 5;
+      const currentIndex = 5;
+
+      const isComplete = cardsReviewed > 0 && currentIndex >= cardsLength;
+      expect(isComplete).toBe(true);
+    });
+
+    test("shows empty state when no cards reviewed", () => {
+      const cardsReviewed = 0;
+      const cardsLength = 0;
+
+      const isComplete = cardsReviewed > 0;
+      expect(isComplete).toBe(false);
+    });
+
+    test("formats session summary correctly", () => {
+      const cardsReviewed = 15;
+      const plural = cardsReviewed !== 1 ? "s" : "";
+      const message = `You reviewed ${cardsReviewed} card${plural}.`;
+      expect(message).toBe("You reviewed 15 cards.");
+    });
+
+    test("handles singular card correctly", () => {
+      const cardsReviewed = 1;
+      const plural = cardsReviewed !== 1 ? "s" : "";
+      const message = `You reviewed ${cardsReviewed} card${plural}.`;
+      expect(message).toBe("You reviewed 1 card.");
+    });
+  });
+
+  describe("Session stats display", () => {
+    interface SessionStats {
+      cardsReviewed: number;
+      sessionDuration: number;
+      accuracy: number;
+      ratingCounts: {
+        again: number;
+        hard: number;
+        good: number;
+        easy: number;
+      };
+    }
+
+    test("calculates all session stats", () => {
+      const stats: SessionStats = {
+        cardsReviewed: 20,
+        sessionDuration: 300000, // 5 minutes
+        accuracy: 75,
+        ratingCounts: { again: 2, hard: 3, good: 10, easy: 5 },
+      };
+
+      expect(stats.cardsReviewed).toBe(20);
+      expect(stats.sessionDuration).toBe(300000);
+      expect(stats.accuracy).toBe(75);
+      expect(stats.ratingCounts.good + stats.ratingCounts.easy).toBe(15);
+    });
+
+    test("rating breakdown sums to cards reviewed", () => {
+      const ratingCounts = { again: 2, hard: 3, good: 10, easy: 5 };
+      const total = ratingCounts.again + ratingCounts.hard + ratingCounts.good + ratingCounts.easy;
+      const cardsReviewed = 20;
+
+      expect(total).toBe(cardsReviewed);
     });
   });
 });

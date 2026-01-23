@@ -1,6 +1,7 @@
 // Review Session Page
 // Implements Story 7.1: Card Display
 // Implements Story 7.2: Rating Interface
+// Implements Story 7.3: Review Progress
 
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
@@ -22,6 +23,14 @@ type CardSide = "front" | "back";
 // Transition state for card animations
 type TransitionState = "idle" | "exiting" | "entering";
 
+// Rating distribution for accuracy tracking
+interface RatingCounts {
+  again: number;
+  hard: number;
+  good: number;
+  easy: number;
+}
+
 interface ReviewState {
   cards: ReviewWithContentResponse[];
   currentIndex: number;
@@ -34,10 +43,14 @@ interface ReviewState {
   isSubmitting: boolean;
   transitionState: TransitionState;
   cardsReviewed: number; // Track how many cards have been reviewed for hint fading
+  ratingCounts: RatingCounts; // Track rating distribution for accuracy
 }
 
 // Number of cards after which to hide keyboard hints
 const HINT_FADE_THRESHOLD = 3;
+
+// Time in ms before progress bar fades on inactivity
+const PROGRESS_FADE_DELAY = 3000;
 
 export function Review() {
   const { deckId } = useParams<{ deckId: string }>();
@@ -57,7 +70,12 @@ export function Review() {
     isSubmitting: false,
     transitionState: "idle",
     cardsReviewed: 0,
+    ratingCounts: { again: 0, hard: 0, good: 0, easy: 0 },
   });
+
+  // Progress bar fade state
+  const [progressVisible, setProgressVisible] = useState(true);
+  const progressFadeTimeoutRef = useRef<number | null>(null);
 
   // Processed content with media embedded as data URLs
   const [processedFront, setProcessedFront] = useState<string>("");
@@ -65,6 +83,27 @@ export function Review() {
 
   // Ref to track card start time for each card
   const cardStartTimeRef = useRef<number>(Date.now());
+
+  // Reset progress bar fade timer on activity
+  const resetProgressFade = useCallback(() => {
+    setProgressVisible(true);
+    if (progressFadeTimeoutRef.current) {
+      clearTimeout(progressFadeTimeoutRef.current);
+    }
+    progressFadeTimeoutRef.current = window.setTimeout(() => {
+      setProgressVisible(false);
+    }, PROGRESS_FADE_DELAY);
+  }, []);
+
+  // Initialize and cleanup progress fade timer
+  useEffect(() => {
+    resetProgressFade();
+    return () => {
+      if (progressFadeTimeoutRef.current) {
+        clearTimeout(progressFadeTimeoutRef.current);
+      }
+    };
+  }, [resetProgressFade]);
 
   // Fetch due cards on mount
   useEffect(() => {
@@ -136,13 +175,14 @@ export function Review() {
   // Handle card flip
   const flipCard = useCallback(() => {
     if (state.cardSide === "front" && !state.isFlipping && currentCard) {
+      resetProgressFade();
       setState((s) => ({ ...s, isFlipping: true }));
       // Wait for flip animation to complete (200ms)
       setTimeout(() => {
         setState((s) => ({ ...s, cardSide: "back", isFlipping: false }));
       }, 200);
     }
-  }, [state.cardSide, state.isFlipping, currentCard]);
+  }, [state.cardSide, state.isFlipping, currentCard, resetProgressFade]);
 
   // Handle rating submission
   const submitRating = useCallback(
@@ -155,6 +195,9 @@ export function Review() {
 
       // Calculate time taken for this card
       const timeTakenMs = Date.now() - cardStartTimeRef.current;
+
+      // Reset progress bar visibility on rating
+      resetProgressFade();
 
       try {
         // Submit the review to the backend
@@ -174,6 +217,10 @@ export function Review() {
           const nextIndex = state.currentIndex + 1;
           const cardsReviewed = state.cardsReviewed + 1;
 
+          // Update rating counts
+          const newRatingCounts = { ...state.ratingCounts };
+          newRatingCounts[rating]++;
+
           if (nextIndex >= state.cards.length) {
             // All cards reviewed - navigate to completion
             setState((s) => ({
@@ -182,6 +229,7 @@ export function Review() {
               isSubmitting: false,
               transitionState: "idle",
               cardsReviewed,
+              ratingCounts: newRatingCounts,
             }));
           } else {
             // Move to next card with enter animation
@@ -192,6 +240,7 @@ export function Review() {
               isSubmitting: false,
               transitionState: "entering",
               cardsReviewed,
+              ratingCounts: newRatingCounts,
             }));
 
             // Reset card start time for next card
@@ -214,7 +263,7 @@ export function Review() {
         }));
       }
     },
-    [currentCard, state.isSubmitting, state.cardSide, state.currentIndex, state.cards.length, state.cardsReviewed]
+    [currentCard, state.isSubmitting, state.cardSide, state.currentIndex, state.cards.length, state.cardsReviewed, state.ratingCounts, resetProgressFade]
   );
 
   // Handle keyboard shortcuts
@@ -314,9 +363,19 @@ export function Review() {
   // Render empty state (no due cards) or session complete
   if (state.cards.length === 0 || state.currentIndex >= state.cards.length) {
     const isComplete = state.cardsReviewed > 0;
+
+    // Calculate accuracy (good + easy as % of total)
+    const totalRatings = state.ratingCounts.again + state.ratingCounts.hard + state.ratingCounts.good + state.ratingCounts.easy;
+    const correctRatings = state.ratingCounts.good + state.ratingCounts.easy;
+    const accuracyPercent = totalRatings > 0 ? Math.round((correctRatings / totalRatings) * 100) : 0;
+
+    // Session duration
+    const sessionDuration = state.startTime ? Date.now() - state.startTime : 0;
+
     return (
-      <div className="min-h-screen bg-[var(--bg-primary)] flex items-center justify-center">
-        <div className="text-center max-w-md">
+      <div className="min-h-screen bg-[var(--bg-primary)] flex items-center justify-center p-[var(--space-4)]">
+        <div className="text-center max-w-md w-full">
+          {/* Success Icon */}
           <div className="w-16 h-16 rounded-full bg-[var(--success-bg)] flex items-center justify-center mx-auto mb-4">
             <svg
               className="w-8 h-8 text-[var(--success)]"
@@ -332,24 +391,114 @@ export function Review() {
               />
             </svg>
           </div>
+
+          {/* Title */}
           <h2 className="text-display-md text-[var(--text-primary)] mb-2">
             {isComplete ? "Session Complete!" : "All Done!"}
           </h2>
-          <p className="text-body-lg text-[var(--text-secondary)] mb-2">
+
+          {/* Subtitle */}
+          <p className="text-body-lg text-[var(--text-secondary)] mb-6">
             {isComplete
               ? `You reviewed ${state.cardsReviewed} card${state.cardsReviewed !== 1 ? "s" : ""}.`
               : deckName
               ? `No cards due for "${deckName}" right now.`
               : "No cards due right now."}
           </p>
-          {isComplete && state.startTime && (
-            <p className="text-body text-[var(--text-tertiary)] mb-6">
-              Time: {formatDuration(Date.now() - state.startTime)}
-            </p>
+
+          {/* Session Stats */}
+          {isComplete && (
+            <div className="bg-[var(--bg-secondary)] rounded-[var(--radius-lg)] p-[var(--space-5)] mb-6">
+              {/* Stats Grid */}
+              <div className="grid grid-cols-3 gap-[var(--space-4)] mb-[var(--space-5)]">
+                {/* Cards Reviewed */}
+                <div className="text-center">
+                  <div className="text-mono text-[1.5rem] font-semibold text-[var(--text-primary)]">
+                    {state.cardsReviewed}
+                  </div>
+                  <div className="text-caption text-[var(--text-tertiary)]">
+                    Cards
+                  </div>
+                </div>
+
+                {/* Time */}
+                <div className="text-center">
+                  <div className="text-mono text-[1.5rem] font-semibold text-[var(--text-primary)]">
+                    {formatDuration(sessionDuration)}
+                  </div>
+                  <div className="text-caption text-[var(--text-tertiary)]">
+                    Time
+                  </div>
+                </div>
+
+                {/* Accuracy */}
+                <div className="text-center">
+                  <div className="text-mono text-[1.5rem] font-semibold text-[var(--text-primary)]">
+                    {accuracyPercent}%
+                  </div>
+                  <div className="text-caption text-[var(--text-tertiary)]">
+                    Accuracy
+                  </div>
+                </div>
+              </div>
+
+              {/* Rating Breakdown */}
+              {totalRatings > 0 && (
+                <div className="border-t border-[var(--border-primary)] pt-[var(--space-4)]">
+                  <div className="text-caption text-[var(--text-tertiary)] mb-[var(--space-3)] text-left">
+                    Rating Breakdown
+                  </div>
+                  <div className="flex justify-between gap-[var(--space-2)]">
+                    {/* Again */}
+                    <div className="flex-1 text-center">
+                      <div className="text-mono text-[var(--rating-again)] font-medium">
+                        {state.ratingCounts.again}
+                      </div>
+                      <div className="text-[0.625rem] text-[var(--text-tertiary)] uppercase tracking-wider">
+                        Again
+                      </div>
+                    </div>
+
+                    {/* Hard */}
+                    <div className="flex-1 text-center">
+                      <div className="text-mono text-[var(--rating-hard)] font-medium">
+                        {state.ratingCounts.hard}
+                      </div>
+                      <div className="text-[0.625rem] text-[var(--text-tertiary)] uppercase tracking-wider">
+                        Hard
+                      </div>
+                    </div>
+
+                    {/* Good */}
+                    <div className="flex-1 text-center">
+                      <div className="text-mono text-[var(--rating-good)] font-medium">
+                        {state.ratingCounts.good}
+                      </div>
+                      <div className="text-[0.625rem] text-[var(--text-tertiary)] uppercase tracking-wider">
+                        Good
+                      </div>
+                    </div>
+
+                    {/* Easy */}
+                    <div className="flex-1 text-center">
+                      <div className="text-mono text-[var(--rating-easy)] font-medium">
+                        {state.ratingCounts.easy}
+                      </div>
+                      <div className="text-[0.625rem] text-[var(--text-tertiary)] uppercase tracking-wider">
+                        Easy
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
           )}
+
           {!isComplete && <div className="mb-6" />}
-          <button onClick={goBack} className="btn-primary">
-            Back to Dashboard
+
+          {/* Return to Dashboard Button */}
+          <button onClick={goBack} className="btn-primary px-8 py-3">
+            Return to Dashboard
           </button>
         </div>
       </div>
@@ -374,9 +523,18 @@ export function Review() {
   };
 
   return (
-    <div className="review-session min-h-screen bg-[var(--bg-primary)] flex flex-col items-center justify-center p-[var(--space-8)]">
+    <div
+      className="review-session min-h-screen bg-[var(--bg-primary)] flex flex-col items-center justify-center p-[var(--space-8)]"
+      onMouseMove={resetProgressFade}
+      onTouchStart={resetProgressFade}
+    >
       {/* Progress Bar */}
-      <div className="review-progress fixed top-0 left-0 right-0 p-[var(--space-4)] px-[var(--space-6)] bg-[var(--bg-primary)] border-b border-[var(--border-primary)] z-10">
+      <div
+        className={`review-progress fixed top-0 left-0 right-0 p-[var(--space-4)] px-[var(--space-6)] bg-[var(--bg-primary)] border-b border-[var(--border-primary)] z-10 transition-opacity duration-300 ${
+          progressVisible ? "opacity-100" : "opacity-0"
+        }`}
+        onMouseEnter={() => setProgressVisible(true)}
+      >
         <div className="max-w-[640px] mx-auto">
           <div className="flex items-center justify-between mb-2">
             <button
