@@ -82,7 +82,10 @@ pub fn export_apkg_full<P: AsRef<Path>>(
     let mut stats = ExportStats::default();
 
     // Create unique temp directory for building the APKG
-    let unique_id = super::mapping::generate_anki_id();
+    let unique_id = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
     let temp_dir = std::env::temp_dir().join(format!("memochi_export_{}", unique_id));
     std::fs::create_dir_all(&temp_dir)?;
     let db_path = temp_dir.join("collection.anki2");

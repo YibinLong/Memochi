@@ -830,7 +830,9 @@ fn import_media(
     mapping.media.insert(filename.to_string(), memochi_id);
 
     // Also save to filesystem
-    let _ = super::media::save_media(filename, data);
+    if let Err(e) = super::media::save_media(filename, data) {
+        eprintln!("Warning: Failed to save media file '{}' to filesystem: {}", filename, e);
+    }
 
     Ok(memochi_id)
 }

@@ -295,8 +295,12 @@ fn restore_backup_sync(backup_path: &str) -> Result<(), String> {
         .join("backups")
         .join(format!("pre_restore_{}.db", timestamp));
 
-    std::fs::create_dir_all(pre_restore_backup.parent().unwrap())
-        .map_err(|e| format!("Failed to create backup directory: {}", e))?;
+    std::fs::create_dir_all(
+        pre_restore_backup
+            .parent()
+            .ok_or("Invalid backup path")?,
+    )
+    .map_err(|e| format!("Failed to create backup directory: {}", e))?;
 
     std::fs::copy(&db_path, &pre_restore_backup)
         .map_err(|e| format!("Failed to create pre-restore backup: {}", e))?;
