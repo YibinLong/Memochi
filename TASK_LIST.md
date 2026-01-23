@@ -315,14 +315,14 @@
 
 | Status | Task | Priority | Dependencies |
 |--------|------|----------|--------------|
-| [ ] | **Task 7.1.1:** Create Review page layout following DESIGN.md | P0 | 1.1.6 |
-| [ ] | **Task 7.1.2:** Implement card container with centered positioning | P0 | 7.1.1 |
-| [ ] | **Task 7.1.3:** Render card front using note type template | P0 | 7.1.2, 4.1.2 |
-| [ ] | **Task 7.1.4:** Implement 3D card flip animation (200ms, Y-axis rotation) | P0 | 7.1.2 |
-| [ ] | **Task 7.1.5:** Render card back after flip | P0 | 7.1.4, 4.1.2 |
-| [ ] | **Task 7.1.6:** Display embedded images from media storage | P0 | 7.1.3, 2.3.6 |
-| [ ] | **Task 7.1.7:** Add front/back label in top-left corner of card | P0 | 7.1.2 |
-| [ ] | **Task 7.1.8:** Write component tests for card rendering | P0 | 7.1.1-7.1.7 |
+| [x] | **Task 7.1.1:** Create Review page layout following DESIGN.md | P0 | 1.1.6 |
+| [x] | **Task 7.1.2:** Implement card container with centered positioning | P0 | 7.1.1 |
+| [x] | **Task 7.1.3:** Render card front using note type template | P0 | 7.1.2, 4.1.2 |
+| [x] | **Task 7.1.4:** Implement 3D card flip animation (200ms, Y-axis rotation) | P0 | 7.1.2 |
+| [x] | **Task 7.1.5:** Render card back after flip | P0 | 7.1.4, 4.1.2 |
+| [x] | **Task 7.1.6:** Display embedded images from media storage | P0 | 7.1.3, 2.3.6 |
+| [x] | **Task 7.1.7:** Add front/back label in top-left corner of card | P0 | 7.1.2 |
+| [x] | **Task 7.1.8:** Write component tests for card rendering | P0 | 7.1.1-7.1.7 |
 
 **Acceptance:** Cards render correctly with styling, flip animation is smooth.
 
