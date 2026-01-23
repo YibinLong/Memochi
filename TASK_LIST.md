@@ -14,14 +14,14 @@
 
 | Status | Task | Priority | Dependencies |
 |--------|------|----------|--------------|
-| [ ] | **Task 1.1.1:** Initialize Tauri 2.x project with `bun create tauri-app` using React + TypeScript template | P0 | - |
-| [ ] | **Task 1.1.2:** Configure `tauri.conf.json` (app name, bundle ID, window settings, permissions) | P0 | 1.1.1 |
-| [ ] | **Task 1.1.3:** Set up Rust workspace in `src-tauri/` with proper module structure | P0 | 1.1.1 |
-| [ ] | **Task 1.1.4:** Add Rust dependencies to `Cargo.toml` (rusqlite, serde, zip, chrono, thiserror) | P0 | 1.1.3 |
-| [ ] | **Task 1.1.5:** Add frontend dependencies via bun (react-router, zustand, tailwindcss) | P0 | 1.1.1 |
-| [ ] | **Task 1.1.6:** Configure Tailwind CSS with custom design tokens from DESIGN.md | P0 | 1.1.5 |
-| [ ] | **Task 1.1.7:** Set up Google Fonts (Fraunces, IBM Plex Sans, IBM Plex Mono) | P0 | 1.1.5 |
-| [ ] | **Task 1.1.8:** Test build and run on macOS and Windows | P0 | 1.1.1-1.1.7 |
+| [x] | **Task 1.1.1:** Initialize Tauri 2.x project with `bun create tauri-app` using React + TypeScript template | P0 | - |
+| [x] | **Task 1.1.2:** Configure `tauri.conf.json` (app name, bundle ID, window settings, permissions) | P0 | 1.1.1 |
+| [x] | **Task 1.1.3:** Set up Rust workspace in `src-tauri/` with proper module structure | P0 | 1.1.1 |
+| [x] | **Task 1.1.4:** Add Rust dependencies to `Cargo.toml` (rusqlite, serde, zip, chrono, thiserror) | P0 | 1.1.3 |
+| [x] | **Task 1.1.5:** Add frontend dependencies via bun (react-router, zustand, tailwindcss) | P0 | 1.1.1 |
+| [x] | **Task 1.1.6:** Configure Tailwind CSS with custom design tokens from DESIGN.md | P0 | 1.1.5 |
+| [x] | **Task 1.1.7:** Set up Google Fonts (Fraunces, IBM Plex Sans, IBM Plex Mono) | P0 | 1.1.5 |
+| [x] | **Task 1.1.8:** Test build and run on macOS and Windows | P0 | 1.1.1-1.1.7 |
 
 **Acceptance:** App launches with blank React page, Tailwind styles working, fonts loaded.
 
@@ -33,14 +33,14 @@
 
 | Status | Task | Priority | Dependencies |
 |--------|------|----------|--------------|
-| [ ] | **Task 1.2.1:** Create frontend folder structure (`/src/components`, `/src/pages`, `/src/stores`, `/src/hooks`, `/src/utils`, `/src/types`) | P0 | 1.1.1 |
-| [ ] | **Task 1.2.2:** Create Rust module structure (`/src-tauri/src/db`, `/src-tauri/src/apkg`, `/src-tauri/src/scheduler`, `/src-tauri/src/commands`) | P0 | 1.1.3 |
-| [ ] | **Task 1.2.3:** Configure TypeScript strict mode and path aliases | P0 | 1.1.1 |
-| [ ] | **Task 1.2.4:** Set up ESLint and Prettier with project conventions | P1 | 1.1.1 |
-| [ ] | **Task 1.2.5:** Configure Rust clippy and rustfmt | P1 | 1.1.3 |
-| [ ] | **Task 1.2.6:** Create `.env.example` with configuration documentation | P0 | 1.1.1 |
-| [ ] | **Task 1.2.7:** Set up bun test configuration for frontend unit tests | P1 | 1.1.5 |
-| [ ] | **Task 1.2.8:** Set up Rust test configuration with test database fixtures | P1 | 1.1.4 |
+| [x] | **Task 1.2.1:** Create frontend folder structure (`/src/components`, `/src/pages`, `/src/stores`, `/src/hooks`, `/src/utils`, `/src/types`) | P0 | 1.1.1 |
+| [x] | **Task 1.2.2:** Create Rust module structure (`/src-tauri/src/db`, `/src-tauri/src/apkg`, `/src-tauri/src/scheduler`, `/src-tauri/src/commands`) | P0 | 1.1.3 |
+| [x] | **Task 1.2.3:** Configure TypeScript strict mode and path aliases | P0 | 1.1.1 |
+| [x] | **Task 1.2.4:** Set up ESLint and Prettier with project conventions | P1 | 1.1.1 |
+| [x] | **Task 1.2.5:** Configure Rust clippy and rustfmt | P1 | 1.1.3 |
+| [x] | **Task 1.2.6:** Create `.env.example` with configuration documentation | P0 | 1.1.1 |
+| [x] | **Task 1.2.7:** Set up bun test configuration for frontend unit tests | P1 | 1.1.5 |
+| [x] | **Task 1.2.8:** Set up Rust test configuration with test database fixtures | P1 | 1.1.4 |
 
 **Acceptance:** Project structure matches conventions, linting passes, test runners work.
 
