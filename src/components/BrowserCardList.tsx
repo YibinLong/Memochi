@@ -1,7 +1,9 @@
 // Browser Card List component - center panel with card table
 // Task 8.1.4: Create card list component with sortable columns
+// Task 8.3.9: Implement virtual scrolling for performance with large lists
 
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useRef, useEffect } from "react";
+import { useVirtualizer } from "@tanstack/react-virtual";
 import type { CardWithContent } from "../types";
 import type { SortField, SortOrder } from "../stores/browserStore";
 import { CardRow } from "./CardRow";
@@ -17,6 +19,9 @@ interface BrowserCardListProps {
   onCardDoubleClick?: (card: CardWithContent) => void;
 }
 
+// Fixed row height for virtual scrolling (40px as per Task 8.3.1)
+const ROW_HEIGHT = 40;
+
 export function BrowserCardList({
   cards,
   selectedCardIds,
@@ -28,6 +33,7 @@ export function BrowserCardList({
   onCardDoubleClick,
 }: BrowserCardListProps) {
   const showCheckbox = selectedCardIds.size > 0;
+  const parentRef = useRef<HTMLDivElement>(null);
 
   // Sort cards based on current sort settings
   const sortedCards = useMemo(() => {
@@ -60,6 +66,25 @@ export function BrowserCardList({
 
     return sorted;
   }, [cards, sortField, sortOrder]);
+
+  // Virtual scrolling - Task 8.3.9
+  const rowVirtualizer = useVirtualizer({
+    count: sortedCards.length,
+    getScrollElement: () => parentRef.current,
+    estimateSize: () => ROW_HEIGHT,
+    overscan: 10, // Render 10 extra items above/below for smooth scrolling
+  });
+
+  // Scroll selected card into view when selection changes via keyboard
+  useEffect(() => {
+    if (selectedCardIds.size === 1) {
+      const selectedId = Array.from(selectedCardIds)[0];
+      const selectedIndex = sortedCards.findIndex((c) => c.card.id === selectedId);
+      if (selectedIndex !== -1) {
+        rowVirtualizer.scrollToIndex(selectedIndex, { align: "auto" });
+      }
+    }
+  }, [selectedCardIds, sortedCards, rowVirtualizer]);
 
   const handleColumnClick = useCallback(
     (field: SortField) => {
@@ -130,6 +155,8 @@ export function BrowserCardList({
     );
   }
 
+  const virtualItems = rowVirtualizer.getVirtualItems();
+
   return (
     <div className="flex-1 flex flex-col overflow-hidden">
       {/* Card count header */}
@@ -144,80 +171,113 @@ export function BrowserCardList({
         </span>
       </div>
 
-      {/* Table container */}
-      <div className="flex-1 overflow-auto">
-        <table className="w-full border-collapse" role="grid">
-          <thead className="sticky top-0 z-10 bg-[var(--bg-secondary)]">
-            <tr className="border-b border-[var(--border-primary)]">
-              {/* Checkbox header */}
-              <th className="w-10 px-2 py-2">
-                <span className="sr-only">Select</span>
-              </th>
+      {/* Table container with virtual scrolling */}
+      <div className="flex-1 overflow-hidden">
+        {/* Fixed header */}
+        <div className="bg-[var(--bg-secondary)] border-b border-[var(--border-primary)]">
+          <table className="w-full border-collapse" role="grid">
+            <thead>
+              <tr>
+                {/* Checkbox header */}
+                <th className="w-10 px-2 py-2">
+                  <span className="sr-only">Select</span>
+                </th>
 
-              {/* Front column */}
-              <SortableHeader
-                field="front"
-                label="Front"
-                currentField={sortField}
-                sortOrder={sortOrder}
-                onClick={handleColumnClick}
-                align="left"
-              />
+                {/* Front column */}
+                <SortableHeader
+                  field="front"
+                  label="Front"
+                  currentField={sortField}
+                  sortOrder={sortOrder}
+                  onClick={handleColumnClick}
+                  align="left"
+                />
 
-              {/* Due column */}
-              <SortableHeader
-                field="due"
-                label="Due"
-                currentField={sortField}
-                sortOrder={sortOrder}
-                onClick={handleColumnClick}
-                align="right"
-                width="w-24"
-              />
+                {/* Due column */}
+                <SortableHeader
+                  field="due"
+                  label="Due"
+                  currentField={sortField}
+                  sortOrder={sortOrder}
+                  onClick={handleColumnClick}
+                  align="right"
+                  width="w-24"
+                />
 
-              {/* Interval column */}
-              <SortableHeader
-                field="interval"
-                label="Interval"
-                currentField={sortField}
-                sortOrder={sortOrder}
-                onClick={handleColumnClick}
-                align="right"
-                width="w-20"
-              />
+                {/* Interval column */}
+                <SortableHeader
+                  field="interval"
+                  label="Interval"
+                  currentField={sortField}
+                  sortOrder={sortOrder}
+                  onClick={handleColumnClick}
+                  align="right"
+                  width="w-20"
+                />
 
-              {/* Ease column */}
-              <SortableHeader
-                field="ease"
-                label="Ease"
-                currentField={sortField}
-                sortOrder={sortOrder}
-                onClick={handleColumnClick}
-                align="right"
-                width="w-16"
-              />
+                {/* Ease column */}
+                <SortableHeader
+                  field="ease"
+                  label="Ease"
+                  currentField={sortField}
+                  sortOrder={sortOrder}
+                  onClick={handleColumnClick}
+                  align="right"
+                  width="w-16"
+                />
 
-              {/* State column */}
-              <th className="w-24 px-3 py-2 text-left">
-                <span className="text-caption font-medium text-[var(--text-tertiary)] uppercase tracking-wider">
-                  State
-                </span>
-              </th>
-            </tr>
-          </thead>
-          <tbody className="group">
-            {sortedCards.map((card) => (
-              <CardRow
-                key={card.card.id}
-                card={card}
-                isSelected={selectedCardIds.has(card.card.id)}
-                showCheckbox={showCheckbox}
-                onSelect={onSelectCard}
-                onDoubleClick={onCardDoubleClick}
-              />
-            ))}
-          </tbody>
-        </table>
+                {/* State column */}
+                <th className="w-24 px-3 py-2 text-left">
+                  <span className="text-caption font-medium text-[var(--text-tertiary)] uppercase tracking-wider">
+                    State
+                  </span>
+                </th>
+              </tr>
+            </thead>
+          </table>
+        </div>
+
+        {/* Virtualized scrollable body */}
+        <div
+          ref={parentRef}
+          className="overflow-auto"
+          style={{ height: "calc(100% - 41px)" }} // Subtract header height
+        >
+          <div
+            style={{
+              height: `${rowVirtualizer.getTotalSize()}px`,
+              width: "100%",
+              position: "relative",
+            }}
+          >
+            <table className="w-full border-collapse" role="grid">
+              <tbody className="group">
+                {virtualItems.map((virtualItem) => {
+                  const card = sortedCards[virtualItem.index];
+                  if (!card) return null;
+                  return (
+                    <CardRow
+                      key={card.card.id}
+                      card={card}
+                      isSelected={selectedCardIds.has(card.card.id)}
+                      showCheckbox={showCheckbox}
+                      onSelect={onSelectCard}
+                      onDoubleClick={onCardDoubleClick}
+                      style={{
+                        position: "absolute",
+                        top: 0,
+                        left: 0,
+                        width: "100%",
+                        height: `${virtualItem.size}px`,
+                        transform: `translateY(${virtualItem.start}px)`,
+                      }}
+                    />
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
   );

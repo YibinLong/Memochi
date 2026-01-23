@@ -1,6 +1,8 @@
 // Card Row component for the browser list
 // Part of Task 8.1.4: Create card list component with sortable columns
+// Task 8.3.9: Updated to support virtual scrolling
 
+import type { CSSProperties } from "react";
 import type { CardWithContent, CardState } from "../types";
 
 interface CardRowProps {
@@ -9,6 +11,7 @@ interface CardRowProps {
   showCheckbox: boolean;
   onSelect: (cardId: number, multi?: boolean) => void;
   onDoubleClick?: (card: CardWithContent) => void;
+  style?: CSSProperties; // For virtual scrolling positioning
 }
 
 export function CardRow({
@@ -17,6 +20,7 @@ export function CardRow({
   showCheckbox,
   onSelect,
   onDoubleClick,
+  style,
 }: CardRowProps) {
   // Strip HTML and truncate front content for display
   const frontText = stripHtml(card.front);
@@ -40,7 +44,7 @@ export function CardRow({
   return (
     <tr
       className={`
-        h-10 cursor-pointer transition-colors duration-100
+        h-10 cursor-pointer transition-colors duration-100 flex items-center
         ${isSelected
           ? "bg-[var(--brand-primary)]/10 border-l-2 border-l-[var(--brand-primary)]"
           : "hover:bg-[var(--bg-hover)] border-l-2 border-l-transparent"
@@ -50,6 +54,7 @@ export function CardRow({
       onDoubleClick={handleDoubleClick}
       role="row"
       aria-selected={isSelected}
+      style={style}
     >
       {/* Checkbox column */}
       <td className="w-10 px-2">
