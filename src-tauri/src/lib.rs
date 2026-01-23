@@ -72,6 +72,7 @@ pub fn run() {
             commands::review::get_due_cards,
             commands::review::submit_review,
             commands::review::preview_review_intervals,
+            commands::review::undo_review,
 
             // Search commands
             commands::search::search_cards,

@@ -122,6 +122,17 @@ export interface ReviewLog {
   lastInterval: number;
   timeTakenMs: number;
   reviewedAt: string;
+  // Fields for undo support (store previous card state)
+  lastState?: CardState;
+  lastEaseFactor?: number;
+  lastReviewCount?: number;
+  lastLapses?: number;
+  lastDue?: string;
+}
+
+export interface UndoReviewResponse {
+  card: ReviewWithContentResponse;
+  ratingUndone: Rating;
 }
 
 // ============================================================================

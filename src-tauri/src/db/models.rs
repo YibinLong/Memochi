@@ -215,6 +215,12 @@ pub struct ReviewLog {
     pub last_interval: i32,
     pub time_taken_ms: i64,
     pub reviewed_at: DateTime<Utc>,
+    // Fields for undo support (store previous card state)
+    pub last_state: Option<CardState>,
+    pub last_ease_factor: Option<f64>,
+    pub last_review_count: Option<i32>,
+    pub last_lapses: Option<i32>,
+    pub last_due: Option<DateTime<Utc>>,
 }
 
 // ============================================================================

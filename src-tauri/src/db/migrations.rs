@@ -49,6 +49,7 @@ fn get_migrations() -> Vec<(&'static str, &'static str)> {
         ("004_fts5", include_str!("../../migrations/004_fts5.sql")),
         ("005_media", include_str!("../../migrations/005_media.sql")),
         ("006_review_log", include_str!("../../migrations/006_review_log.sql")),
+        ("007_review_log_undo", include_str!("../../migrations/007_review_log_undo.sql")),
     ]
 }
 
@@ -72,6 +73,6 @@ mod tests {
         let count: i64 = conn
             .query_row("SELECT COUNT(*) FROM _migrations", [], |row| row.get(0))
             .unwrap();
-        assert_eq!(count, 6); // Should have 6 migrations applied
+        assert_eq!(count, 7); // Should have 7 migrations applied
     }
 }

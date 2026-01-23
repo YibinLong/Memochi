@@ -2,6 +2,7 @@
 // Implements Story 7.1: Card Display
 // Implements Story 7.2: Rating Interface
 // Implements Story 7.3: Review Progress
+// Implements Story 7.4: Undo Functionality
 
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
@@ -12,10 +13,12 @@ import type {
   Rating,
   CardWithContent,
   SubmitReviewRequest,
+  UndoReviewResponse,
 } from "../types";
 import { useDeckStore } from "../stores/deckStore";
 import { processMediaInHtml } from "../utils/mediaLoader";
 import { RatingButtonBar } from "../components/RatingButtonBar";
+import { Toast } from "../components/Toast";
 
 // Card state types
 type CardSide = "front" | "back";
@@ -31,6 +34,13 @@ interface RatingCounts {
   easy: number;
 }
 
+// Undo state to track the last reviewed card
+interface UndoState {
+  cardId: number;
+  rating: Rating;
+  previousIndex: number;
+}
+
 interface ReviewState {
   cards: ReviewWithContentResponse[];
   currentIndex: number;
@@ -44,6 +54,8 @@ interface ReviewState {
   transitionState: TransitionState;
   cardsReviewed: number; // Track how many cards have been reviewed for hint fading
   ratingCounts: RatingCounts; // Track rating distribution for accuracy
+  canUndo: boolean; // Whether undo is available
+  lastUndo: UndoState | null; // Track last review for undo
 }
 
 // Number of cards after which to hide keyboard hints
@@ -71,7 +83,33 @@ export function Review() {
     transitionState: "idle",
     cardsReviewed: 0,
     ratingCounts: { again: 0, hard: 0, good: 0, easy: 0 },
+    canUndo: false,
+    lastUndo: null,
   });
+
+  // Toast notification state
+  const [toast, setToast] = useState<{
+    message: string;
+    isVisible: boolean;
+    type: "success" | "info" | "error";
+  }>({
+    message: "",
+    isVisible: false,
+    type: "success",
+  });
+
+  // Show toast notification
+  const showToast = useCallback(
+    (message: string, type: "success" | "info" | "error" = "success") => {
+      setToast({ message, isVisible: true, type });
+    },
+    []
+  );
+
+  // Hide toast notification
+  const hideToast = useCallback(() => {
+    setToast((t) => ({ ...t, isVisible: false }));
+  }, []);
 
   // Progress bar fade state
   const [progressVisible, setProgressVisible] = useState(true);
@@ -196,6 +234,10 @@ export function Review() {
       // Calculate time taken for this card
       const timeTakenMs = Date.now() - cardStartTimeRef.current;
 
+      // Store current card ID and index for undo
+      const cardId = currentCard.card.card.id;
+      const previousIndex = state.currentIndex;
+
       // Reset progress bar visibility on rating
       resetProgressFade();
 
@@ -230,6 +272,8 @@ export function Review() {
               transitionState: "idle",
               cardsReviewed,
               ratingCounts: newRatingCounts,
+              canUndo: true,
+              lastUndo: { cardId, rating, previousIndex },
             }));
           } else {
             // Move to next card with enter animation
@@ -241,6 +285,8 @@ export function Review() {
               transitionState: "entering",
               cardsReviewed,
               ratingCounts: newRatingCounts,
+              canUndo: true,
+              lastUndo: { cardId, rating, previousIndex },
             }));
 
             // Reset card start time for next card
@@ -266,11 +312,83 @@ export function Review() {
     [currentCard, state.isSubmitting, state.cardSide, state.currentIndex, state.cards.length, state.cardsReviewed, state.ratingCounts, resetProgressFade]
   );
 
+  // Handle undo - restore the last reviewed card
+  const handleUndo = useCallback(async () => {
+    if (!state.canUndo || !state.lastUndo || state.isSubmitting) {
+      return;
+    }
+
+    setState((s) => ({ ...s, isSubmitting: true }));
+
+    try {
+      // Call the backend to undo the review
+      const response = await invoke<UndoReviewResponse>("undo_review", {
+        cardId: state.lastUndo.cardId,
+      });
+
+      // Restore the card to the cards array at the previous position
+      const previousIndex = state.lastUndo.previousIndex;
+      const restoredCard = response.card;
+      const undoneRating = response.ratingUndone;
+
+      // Update the cards array with the restored card
+      const newCards = [...state.cards];
+      newCards[previousIndex] = restoredCard;
+
+      // Update rating counts (decrement the undone rating)
+      const newRatingCounts = { ...state.ratingCounts };
+      newRatingCounts[undoneRating] = Math.max(0, newRatingCounts[undoneRating] - 1);
+
+      // Transition back to the previous card
+      setState((s) => ({
+        ...s,
+        cards: newCards,
+        currentIndex: previousIndex,
+        cardSide: "front",
+        isSubmitting: false,
+        transitionState: "entering",
+        cardsReviewed: Math.max(0, s.cardsReviewed - 1),
+        ratingCounts: newRatingCounts,
+        canUndo: false, // Can only undo once
+        lastUndo: null,
+      }));
+
+      // Reset card start time
+      cardStartTimeRef.current = Date.now();
+
+      // End enter animation
+      setTimeout(() => {
+        setState((s) => ({ ...s, transitionState: "idle" }));
+      }, 200);
+
+      // Show toast notification
+      showToast(`Undo: ${undoneRating} rating removed`, "info");
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
+      showToast(`Failed to undo: ${errorMessage}`, "error");
+      setState((s) => ({ ...s, isSubmitting: false }));
+    }
+  }, [state.canUndo, state.lastUndo, state.isSubmitting, state.cards, state.ratingCounts, showToast]);
+
   // Handle keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Ignore if loading, submitting, or no cards
-      if (state.isLoading || state.isSubmitting || !currentCard) return;
+      // Ignore if loading or submitting
+      if (state.isLoading || state.isSubmitting) return;
+
+      // U or Cmd+Z to undo (works anytime when undo is available)
+      if (
+        (e.code === "KeyU" || ((e.metaKey || e.ctrlKey) && e.code === "KeyZ")) &&
+        state.canUndo
+      ) {
+        e.preventDefault();
+        handleUndo();
+        return;
+      }
+
+      // Remaining shortcuts require a current card
+      if (!currentCard) return;
 
       // Space to flip card
       if (e.code === "Space" && state.cardSide === "front") {
@@ -302,7 +420,7 @@ export function Review() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [state.isLoading, state.isSubmitting, state.cardSide, currentCard, flipCard, submitRating]);
+  }, [state.isLoading, state.isSubmitting, state.cardSide, state.canUndo, currentCard, flipCard, submitRating, handleUndo]);
 
   // Go back to dashboard
   const goBack = useCallback(() => {
@@ -663,6 +781,40 @@ export function Review() {
           </div>
         ) : null}
       </div>
+
+      {/* Undo Button - shown when undo is available */}
+      {state.canUndo && (
+        <button
+          onClick={handleUndo}
+          disabled={state.isSubmitting}
+          className="fixed bottom-6 left-6 flex items-center gap-2 px-4 py-2 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-primary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-secondary)] transition-colors shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
+          title="Undo last rating (U or Cmd+Z)"
+        >
+          <svg
+            className="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"
+            />
+          </svg>
+          <span className="text-body">Undo</span>
+          <kbd className="kbd text-[0.625rem]">U</kbd>
+        </button>
+      )}
+
+      {/* Toast Notification */}
+      <Toast
+        message={toast.message}
+        isVisible={toast.isVisible}
+        onClose={hideToast}
+        type={toast.type}
+      />
     </div>
   );
 }

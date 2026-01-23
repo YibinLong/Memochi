@@ -26,6 +26,8 @@ pub fn create_test_db() -> (Connection, TempDir) {
         .expect("Failed to run migration 005");
     conn.execute_batch(include_str!("../../migrations/006_review_log.sql"))
         .expect("Failed to run migration 006");
+    conn.execute_batch(include_str!("../../migrations/007_review_log_undo.sql"))
+        .expect("Failed to run migration 007");
 
     // Create default note types
     create_default_note_types(&conn).expect("Failed to create default note types");
@@ -51,6 +53,8 @@ pub fn create_memory_test_db() -> Connection {
         .expect("Failed to run migration 005");
     conn.execute_batch(include_str!("../../migrations/006_review_log.sql"))
         .expect("Failed to run migration 006");
+    conn.execute_batch(include_str!("../../migrations/007_review_log_undo.sql"))
+        .expect("Failed to run migration 007");
 
     // Create default note types
     create_default_note_types(&conn).expect("Failed to create default note types");

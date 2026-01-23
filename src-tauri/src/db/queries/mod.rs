@@ -642,9 +642,76 @@ pub fn append_review_log(
     Ok(conn.last_insert_rowid())
 }
 
+/// Append a review log entry with full previous card state for undo support
+pub fn append_review_log_with_state(
+    conn: &Connection,
+    card_id: i64,
+    ease: Rating,
+    interval: i32,
+    last_interval: i32,
+    time_taken_ms: i64,
+    last_state: CardState,
+    last_ease_factor: f64,
+    last_review_count: i32,
+    last_lapses: i32,
+    last_due: Option<DateTime<Utc>>,
+) -> DbResult<i64> {
+    conn.execute(
+        "INSERT INTO review_log (card_id, ease, interval, last_interval, time_taken_ms, last_state, last_ease_factor, last_review_count, last_lapses, last_due) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        params![
+            card_id,
+            ease.as_i32(),
+            interval,
+            last_interval,
+            time_taken_ms,
+            last_state.as_str(),
+            last_ease_factor,
+            last_review_count,
+            last_lapses,
+            last_due
+        ],
+    )?;
+    Ok(conn.last_insert_rowid())
+}
+
+/// Get the most recent review log entry for a card
+pub fn get_last_review_for_card(conn: &Connection, card_id: i64) -> DbResult<Option<ReviewLog>> {
+    let mut stmt = conn.prepare(
+        "SELECT id, card_id, ease, interval, last_interval, time_taken_ms, reviewed_at, last_state, last_ease_factor, last_review_count, last_lapses, last_due
+         FROM review_log WHERE card_id = ? ORDER BY reviewed_at DESC, id DESC LIMIT 1",
+    )?;
+
+    let review = stmt
+        .query_row([card_id], |row| {
+            Ok(ReviewLog {
+                id: row.get(0)?,
+                card_id: row.get(1)?,
+                ease: Rating::from_i32(row.get(2)?).unwrap_or(Rating::Good),
+                interval: row.get(3)?,
+                last_interval: row.get(4)?,
+                time_taken_ms: row.get(5)?,
+                reviewed_at: row.get(6)?,
+                last_state: row.get::<_, Option<String>>(7)?.map(|s| CardState::from_str(&s)),
+                last_ease_factor: row.get(8)?,
+                last_review_count: row.get(9)?,
+                last_lapses: row.get(10)?,
+                last_due: row.get(11)?,
+            })
+        })
+        .ok();
+
+    Ok(review)
+}
+
+/// Delete a review log entry by ID
+pub fn delete_review_log(conn: &Connection, id: i64) -> DbResult<()> {
+    conn.execute("DELETE FROM review_log WHERE id = ?", [id])?;
+    Ok(())
+}
+
 pub fn get_review_log_by_card(conn: &Connection, card_id: i64) -> DbResult<Vec<ReviewLog>> {
     let mut stmt = conn.prepare(
-        "SELECT id, card_id, ease, interval, last_interval, time_taken_ms, reviewed_at
+        "SELECT id, card_id, ease, interval, last_interval, time_taken_ms, reviewed_at, last_state, last_ease_factor, last_review_count, last_lapses, last_due
          FROM review_log WHERE card_id = ? ORDER BY reviewed_at",
     )?;
 
@@ -658,6 +725,11 @@ pub fn get_review_log_by_card(conn: &Connection, card_id: i64) -> DbResult<Vec<R
                 last_interval: row.get(4)?,
                 time_taken_ms: row.get(5)?,
                 reviewed_at: row.get(6)?,
+                last_state: row.get::<_, Option<String>>(7)?.map(|s| CardState::from_str(&s)),
+                last_ease_factor: row.get(8)?,
+                last_review_count: row.get(9)?,
+                last_lapses: row.get(10)?,
+                last_due: row.get(11)?,
             })
         })?
         .collect::<Result<Vec<_>, _>>()?;
@@ -671,7 +743,7 @@ pub fn get_review_log_in_range(
     end: DateTime<Utc>,
 ) -> DbResult<Vec<ReviewLog>> {
     let mut stmt = conn.prepare(
-        "SELECT id, card_id, ease, interval, last_interval, time_taken_ms, reviewed_at
+        "SELECT id, card_id, ease, interval, last_interval, time_taken_ms, reviewed_at, last_state, last_ease_factor, last_review_count, last_lapses, last_due
          FROM review_log WHERE reviewed_at >= ? AND reviewed_at <= ? ORDER BY reviewed_at",
     )?;
 
@@ -685,6 +757,11 @@ pub fn get_review_log_in_range(
                 last_interval: row.get(4)?,
                 time_taken_ms: row.get(5)?,
                 reviewed_at: row.get(6)?,
+                last_state: row.get::<_, Option<String>>(7)?.map(|s| CardState::from_str(&s)),
+                last_ease_factor: row.get(8)?,
+                last_review_count: row.get(9)?,
+                last_lapses: row.get(10)?,
+                last_due: row.get(11)?,
             })
         })?
         .collect::<Result<Vec<_>, _>>()?;
