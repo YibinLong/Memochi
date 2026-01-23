@@ -1,5 +1,6 @@
 // Common test utilities
 
+use memochi_lib::db::defaults::create_default_note_types;
 use rusqlite::Connection;
 use tempfile::TempDir;
 use std::path::PathBuf;
@@ -12,11 +13,49 @@ pub fn create_test_db() -> (Connection, TempDir) {
     let conn = Connection::open(&db_path).expect("Failed to open database");
     conn.execute_batch("PRAGMA foreign_keys = ON;").expect("Failed to enable foreign keys");
 
-    // Run migrations manually for tests
+    // Run all migrations
     conn.execute_batch(include_str!("../../migrations/001_initial_schema.sql"))
-        .expect("Failed to run migrations");
+        .expect("Failed to run migration 001");
+    conn.execute_batch(include_str!("../../migrations/002_note_types.sql"))
+        .expect("Failed to run migration 002");
+    conn.execute_batch(include_str!("../../migrations/003_notes_cards.sql"))
+        .expect("Failed to run migration 003");
+    conn.execute_batch(include_str!("../../migrations/004_fts5.sql"))
+        .expect("Failed to run migration 004");
+    conn.execute_batch(include_str!("../../migrations/005_media.sql"))
+        .expect("Failed to run migration 005");
+    conn.execute_batch(include_str!("../../migrations/006_review_log.sql"))
+        .expect("Failed to run migration 006");
+
+    // Create default note types
+    create_default_note_types(&conn).expect("Failed to create default note types");
 
     (conn, temp_dir)
+}
+
+/// Create an in-memory test database
+pub fn create_memory_test_db() -> Connection {
+    let conn = Connection::open_in_memory().expect("Failed to open in-memory database");
+    conn.execute_batch("PRAGMA foreign_keys = ON;").expect("Failed to enable foreign keys");
+
+    // Run all migrations
+    conn.execute_batch(include_str!("../../migrations/001_initial_schema.sql"))
+        .expect("Failed to run migration 001");
+    conn.execute_batch(include_str!("../../migrations/002_note_types.sql"))
+        .expect("Failed to run migration 002");
+    conn.execute_batch(include_str!("../../migrations/003_notes_cards.sql"))
+        .expect("Failed to run migration 003");
+    conn.execute_batch(include_str!("../../migrations/004_fts5.sql"))
+        .expect("Failed to run migration 004");
+    conn.execute_batch(include_str!("../../migrations/005_media.sql"))
+        .expect("Failed to run migration 005");
+    conn.execute_batch(include_str!("../../migrations/006_review_log.sql"))
+        .expect("Failed to run migration 006");
+
+    // Create default note types
+    create_default_note_types(&conn).expect("Failed to create default note types");
+
+    conn
 }
 
 /// Get the path to test fixtures
