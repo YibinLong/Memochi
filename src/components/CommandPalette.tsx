@@ -50,9 +50,10 @@ interface CommandPaletteProps {
   onNewCard?: () => void;
   onShowKeyboardShortcuts?: () => void;
   onImportCsv?: () => void;
+  onImportApkg?: () => void;
 }
 
-export function CommandPalette({ onNewCard, onShowKeyboardShortcuts, onImportCsv }: CommandPaletteProps) {
+export function CommandPalette({ onNewCard, onShowKeyboardShortcuts, onImportCsv, onImportApkg }: CommandPaletteProps) {
   const navigate = useNavigate();
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -173,6 +174,20 @@ export function CommandPalette({ onNewCard, onShowKeyboardShortcuts, onImportCsv
           }
         },
       },
+      {
+        id: "action-import-apkg",
+        name: "Import APKG",
+        description: "Import an Anki deck package (.apkg) file",
+        category: "action",
+        keywords: ["import", "apkg", "anki", "deck", "file", "package"],
+        action: () => {
+          if (onImportApkg) {
+            onImportApkg();
+          } else {
+            toast.info("APKG import is available from the Dashboard");
+          }
+        },
+      },
     ];
 
     // Add deck-specific commands
@@ -195,7 +210,7 @@ export function CommandPalette({ onNewCard, onShowKeyboardShortcuts, onImportCsv
     }));
 
     return [...baseCommands, ...deckCommands, ...deckBrowseCommands];
-  }, [navigate, onNewCard, onShowKeyboardShortcuts, onImportCsv, toggleTheme, mode, decks, toast]);
+  }, [navigate, onNewCard, onShowKeyboardShortcuts, onImportCsv, onImportApkg, toggleTheme, mode, decks, toast]);
 
   // Get filtered commands
   const filteredCommands = useMemo(() => {

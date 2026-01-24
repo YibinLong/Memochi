@@ -151,35 +151,59 @@ export function Dashboard() {
   );
 
   // Global shortcuts context
-  const { showShortcutsModal } = useGlobalShortcuts();
+  const { showShortcutsModal, openApkgImport } = useGlobalShortcuts();
 
   return (
     <div className="min-h-screen bg-[var(--bg-primary)]">
       {/* Navigation */}
       <Navigation
         rightContent={
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => setDialog({ isOpen: true, mode: "create", deck: null })}
-            leftIcon={
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 4v16m8-8H4"
-                />
-              </svg>
-            }
-          >
-            New Deck
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={openApkgImport}
+              leftIcon={
+                <svg
+                  className="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"
+                  />
+                </svg>
+              }
+            >
+              Import
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setDialog({ isOpen: true, mode: "create", deck: null })}
+              leftIcon={
+                <svg
+                  className="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 4v16m8-8H4"
+                  />
+                </svg>
+              }
+            >
+              New Deck
+            </Button>
+          </div>
         }
       />
 

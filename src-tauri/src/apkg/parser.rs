@@ -10,7 +10,7 @@ use std::io::Read;
 use std::path::Path;
 
 use chrono::TimeZone;
-use rusqlite::{params, Connection};
+use rusqlite::{params, types::ValueRef, Connection};
 use zip::ZipArchive;
 
 use super::error::{ApkgError, ApkgResult};
@@ -350,6 +350,22 @@ fn parse_notes_table(conn: &Connection) -> ApkgResult<Vec<AnkiNote>> {
 
     let notes = stmt
         .query_map([], |row| {
+            let flds: String = row.get(6)?;
+
+            // Handle sfld being either String (newer Anki) or Integer (older Anki)
+            let sfld = match row.get_ref(7)? {
+                ValueRef::Text(bytes) => {
+                    String::from_utf8_lossy(bytes).to_string()
+                }
+                ValueRef::Integer(_) | ValueRef::Real(_) | ValueRef::Null => {
+                    // For integer sfld (sort field index) or missing, use first field
+                    flds.split('\x1f').next().unwrap_or("").to_string()
+                }
+                ValueRef::Blob(bytes) => {
+                    String::from_utf8_lossy(bytes).to_string()
+                }
+            };
+
             Ok(AnkiNote {
                 id: row.get(0)?,
                 guid: row.get(1)?,
@@ -357,8 +373,8 @@ fn parse_notes_table(conn: &Connection) -> ApkgResult<Vec<AnkiNote>> {
                 mod_: row.get(3)?,
                 usn: row.get(4)?,
                 tags: row.get(5)?,
-                flds: row.get(6)?,
-                sfld: row.get(7)?,
+                flds,
+                sfld,
                 csum: row.get(8)?,
                 flags: row.get(9)?,
                 data: row.get(10)?,

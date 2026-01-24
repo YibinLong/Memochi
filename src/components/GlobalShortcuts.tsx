@@ -8,7 +8,9 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { KeyboardShortcutsModal } from "./KeyboardShortcutsModal";
 import { CommandPalette } from "./CommandPalette";
 import { CsvImportDialog } from "./CsvImportDialog";
+import { ImportDialog } from "./ImportDialog";
 import { useCommandPaletteStore } from "../stores";
+import { useImportExport } from "../hooks/useImportExport";
 
 interface GlobalShortcutsContextValue {
   showShortcutsModal: () => void;
@@ -17,6 +19,8 @@ interface GlobalShortcutsContextValue {
   closeCommandPalette: () => void;
   openCsvImport: () => void;
   closeCsvImport: () => void;
+  openApkgImport: () => void;
+  closeApkgImport: () => void;
 }
 
 const GlobalShortcutsContext = createContext<GlobalShortcutsContextValue | null>(null);
@@ -38,9 +42,13 @@ export function GlobalShortcutsProvider({ children }: GlobalShortcutsProviderPro
   const location = useLocation();
   const [isShortcutsModalOpen, setIsShortcutsModalOpen] = useState(false);
   const [isCsvImportOpen, setIsCsvImportOpen] = useState(false);
+  const [isApkgImportOpen, setIsApkgImportOpen] = useState(false);
 
   // Command palette state from store
   const { open: openCommandPalette, close: closeCommandPalette } = useCommandPaletteStore();
+
+  // Import/export hook for APKG
+  const importExport = useImportExport();
 
   const showShortcutsModal = useCallback(() => {
     setIsShortcutsModalOpen(true);
@@ -56,6 +64,14 @@ export function GlobalShortcutsProvider({ children }: GlobalShortcutsProviderPro
 
   const closeCsvImport = useCallback(() => {
     setIsCsvImportOpen(false);
+  }, []);
+
+  const openApkgImport = useCallback(() => {
+    setIsApkgImportOpen(true);
+  }, []);
+
+  const closeApkgImport = useCallback(() => {
+    setIsApkgImportOpen(false);
   }, []);
 
   // Check if we're on a review page (shortcuts are handled locally there)
@@ -151,6 +167,8 @@ export function GlobalShortcutsProvider({ children }: GlobalShortcutsProviderPro
     closeCommandPalette,
     openCsvImport,
     closeCsvImport,
+    openApkgImport,
+    closeApkgImport,
   };
 
   return (
@@ -163,10 +181,20 @@ export function GlobalShortcutsProvider({ children }: GlobalShortcutsProviderPro
       <CommandPalette
         onShowKeyboardShortcuts={showShortcutsModal}
         onImportCsv={openCsvImport}
+        onImportApkg={openApkgImport}
       />
       <CsvImportDialog
         isOpen={isCsvImportOpen}
         onClose={closeCsvImport}
+      />
+      <ImportDialog
+        isOpen={isApkgImportOpen}
+        onClose={closeApkgImport}
+        onImport={importExport.importApkg}
+        isImporting={importExport.isImporting}
+        lastResult={importExport.lastImportResult}
+        lastBackup={importExport.lastBackupResult}
+        error={importExport.error}
       />
     </GlobalShortcutsContext.Provider>
   );

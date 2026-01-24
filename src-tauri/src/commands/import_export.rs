@@ -24,6 +24,7 @@ use crate::db::connection::create_connection;
 
 /// Result of an import operation
 #[derive(Debug, Serialize, Deserialize, Clone)]
+#[serde(rename_all = "camelCase")]
 pub struct ImportResult {
     pub note_types_imported: u32,
     pub decks_imported: u32,
@@ -52,6 +53,7 @@ impl From<ImportStats> for ImportResult {
 
 /// Result of an export operation
 #[derive(Debug, Serialize, Deserialize, Clone)]
+#[serde(rename_all = "camelCase")]
 pub struct ExportResult {
     pub note_types_exported: u32,
     pub decks_exported: u32,
